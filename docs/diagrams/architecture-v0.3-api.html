@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Architecture v0.3.0 (separate API)</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{width:1600px;height:900px;background:#0d0c0b;color:#ede8df;font-family:"Segoe UI",system-ui,sans-serif;padding:56px 64px;position:relative;overflow:hidden}
+  body:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 0);background-size:24px 24px}
+  .k{font:600 13px/1 ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:#8fd3b0}
+  h1{font:600 44px/1.1 Georgia,serif;margin-top:12px}
+  p.lead{color:#a9a196;font-size:18px;margin-top:10px;max-width:1150px}
+  .grid{position:relative;display:grid;grid-template-columns:200px 40px 330px 40px 1fr 40px 190px;gap:0;margin-top:40px;align-items:center}
+  .box{border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.035);padding:20px 22px}
+  .box h3{font-size:19px;font-weight:600}
+  .box small{display:block;color:#8f877c;font:500 12px/1.4 ui-monospace,Consolas,monospace;margin-top:4px}
+  .layer{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:14.5px;border:1px dashed rgba(255,255,255,.16);color:#d6cfc4}
+  .api{border-color:rgba(143,211,176,.5);background:rgba(143,211,176,.07)}
+  .api .layer{border:1px solid rgba(143,211,176,.4);background:rgba(143,211,176,.08);color:#d4f0e1}
+  .fe .layer.clean{border-color:rgba(160,170,255,.35);color:#cfd3ff}
+  .arrow{color:#6f685f;font-size:30px;text-align:center}
+  .db{border-color:rgba(120,200,160,.4);background:rgba(120,200,160,.06)}
+  .stack{display:flex;flex-direction:column;gap:18px}
+  .shared{margin-top:24px;border:1px solid rgba(224,164,90,.45);background:rgba(224,164,90,.08);border-radius:14px;padding:12px 18px;color:#f3d3a8;font-size:15px}
+  .note{margin-top:22px;display:flex;gap:18px}
+  .note div{flex:1;border-left:3px solid #8fd3b0;padding:6px 14px;color:#bdb5aa;font-size:15px}
+</style></head><body>
+<div class="k">v0.3.0 · after</div>
+<h1>Frontends call one API. Only the API holds secrets.</h1>
+<p class="lead">The Next.js apps now only render. Every read and write goes over HTTP to a NestJS API that owns MongoDB, Google sign-in, sessions, storage and all business rules.</p>
+<div class="grid">
+  <div class="stack">
+    <div class="box"><h3>Browser</h3><small>student · recruiter · career office · owner</small></div>
+    <div class="box"><h3>Visitors</h3><small>Development Journey</small></div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="stack fe">
+    <div class="box"><h3>web/ · Next.js 16</h3><small>port 3000 · frontend only</small>
+      <div class="layer clean">Pages, components, light/dark theme</div>
+      <div class="layer clean">Server Actions = thin API calls</div>
+      <div class="layer clean">/api/* same-origin proxy</div></div>
+    <div class="box"><h3>changelog/ · Next.js 16</h3><small>port 3001 · frontend only</small>
+      <div class="layer clean">Chapters, compare slider, downloads via /api/journey</div></div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="box api"><h3>api/ · NestJS 12</h3><small>port 4000 · internal only · Swagger at /api/docs</small>
+    <div class="layer">Guards: session reload → CSRF header + Origin → @Roles → owner rate limit</div>
+    <div class="layer">Auth: Google OIDC (PKCE, state, nonce) · httpOnly session cookie {uid, sv}</div>
+    <div class="layer">Controllers: public · me · recruiter · review · owner · journey</div>
+    <div class="layer">Domain: rules, scoping (no IDOR), audit log, rate limits</div>
+    <div class="layer">Mongoose models · storage (disk | S3) · CSV / ZIP streaming</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="box db"><h3>MongoDB</h3><small>Atlas / Docker</small></div>
+</div>
+<div class="shared">shared/ · @ijb/shared: enums, labels, Zod schemas, pure rules and the API response types, used by all three projects</div>
+<div class="note">
+  <div>A lint rule fails the build if a frontend imports mongoose, next-auth, sharp or the API's code.</div>
+  <div>Each project has its own Dockerfile; only the two frontends publish ports.</div>
+  <div>The Google redirect URI did not change: the web app forwards /api/auth/callback/google to the API.</div>
+</div>
+</body></html>

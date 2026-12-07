@@ -1,0 +1,62 @@
+{
+  "slug": "platform-improvements",
+  "chapter": 12,
+  "title": "Everyday improvements across the platform",
+  "tagline": "“Small things you use every day.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 4,
+  "category": "feature",
+  "workStatus": "completed",
+  "storyIds": [],
+  "summary": "Saved internships, a ⌘K command palette, role-specific activity feeds and CSV exports. These go beyond the 15 user stories of the backlog.",
+  "problem": "Students had no way to keep a shortlist of postings, everyone navigated only through the sidebar, nobody saw what changed recently without opening each page, and recruiters and the Owner could not take data out for their own reporting.",
+  "implementation": "Students can bookmark any approved internship and find it on a new Saved page; the bookmark also shows on browse cards and the details page. A command palette (Ctrl/⌘ + K) jumps to any page of the current role, searches internships and switches the theme. A bell in the top bar shows recent events for the current role: a student's status changes, a recruiter's new applicants and review decisions, a Career Office's submissions, and the Owner's audit log. Recruiters can export their applicants and the Owner can export users and applications as CSV.",
+  "technical": "Saved internships are a new collection with a unique (student, internship) index, so saving twice does nothing, and only approved postings of active companies can be saved. Activity feeds reuse the same scoping as the rest of each role's data, so nobody sees another company's or office's events. CSV files quote every cell and neutralise spreadsheet formulas (CSV injection). A browse page asks the API for the applied/saved state of all visible postings in one call.",
+  "collaboration": "These are new items, not stories from the original backlog. They should be added to Jira for the team's review and estimated before the sprint review counts them.",
+  "testing": "Integration tests cover saving (idempotent, students only, private, no hidden postings), the viewer state, public counts, per-role activity scoping and student statistics. An HTTP test checks that a CSV export neutralises a formula in a student's name. Playwright checks that ⌘K navigates, that a saved internship appears on the Saved page, and that the Saved page passes the accessibility scan.",
+  "images": [
+    {
+      "file": "improvements/save-bookmark.png",
+      "type": "after",
+      "caption": "Bookmark any internship from the browse page.",
+      "alt": "Browse page with a saved internship",
+      "pairId": "improvements-save-bookmark",
+      "downloadName": "save-bookmark"
+    },
+    {
+      "file": "improvements/saved-internships.png",
+      "type": "after",
+      "caption": "The new Saved page for students.",
+      "alt": "Saved internships page",
+      "pairId": "improvements-saved-internships",
+      "downloadName": "saved-internships"
+    },
+    {
+      "file": "improvements/command-palette.png",
+      "type": "after",
+      "caption": "Ctrl/⌘ + K: jump to any page or search internships.",
+      "alt": "Command palette open over the student dashboard",
+      "pairId": "improvements-command-palette",
+      "downloadName": "command-palette"
+    },
+    {
+      "file": "improvements/activity-feed.png",
+      "type": "after",
+      "caption": "Recent activity, scoped to the user's role.",
+      "alt": "Activity popover on the student dashboard",
+      "pairId": "improvements-activity-feed",
+      "downloadName": "activity-feed"
+    },
+    {
+      "file": "improvements/csv-export.png",
+      "type": "gallery",
+      "caption": "Recruiters export their applicants as CSV.",
+      "alt": "Applicants page with an Export CSV button",
+      "pairId": "improvements-csv-export",
+      "downloadName": "csv-export"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

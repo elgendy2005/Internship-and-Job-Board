@@ -4,8 +4,9 @@
 |---|---|---|---|
 | Unit | Vitest | `tests/unit` | `npm run test:unit` |
 | Integration | Vitest + mongodb-memory-server (replica set) | `tests/integration` | `npm run test:integration` |
+| API HTTP | Vitest + supertest against the real NestJS app + in-memory MongoDB | `tests/api` | `npm run test:api` |
 | BDD | Cucumber (Gherkin) + mongodb-memory-server | `features/` | `npm run bdd` |
-| End-to-end | Playwright (Chromium) against an isolated stack on :3100 | `tests/e2e` | `npm run test:e2e` |
+| End-to-end | Playwright (Chromium) + axe against an isolated stack (API :4100, web :3100, in-memory MongoDB) | `tests/e2e` | `npm run test:e2e` |
 | Static | TypeScript strict, ESLint (0 warnings allowed) | all | `npm run typecheck`, `npm run lint` |
 
 The first run of `mongodb-memory-server` downloads a MongoDB binary (cached afterwards).
@@ -16,6 +17,8 @@ The first run of `mongodb-memory-server` downloads a MongoDB binary (cached afte
 - **Key rule (TDD)**: every allowed/disallowed status transition; deadline at 23:59:59 vs 00:00 in Cairo time, including DST; duplicate applications, including 5 concurrent submissions.
 - **Security**: claim validation (issuer, audience, expiry, subject, email), unverified emails on allowlists, refused automatic account linking, suspended users and stale sessions, role escalation through the profile form, IDOR for recruiters, students and Career Offices, owner-only operations, unsafe CV links, hostile search input, non-image uploads, and draft media never public.
 - **Workflow**: create → review (incl. concurrent double decision) → discover → apply → shortlist → interview → offer, with audit entries.
+- **Over HTTP (v0.3)**: the error envelope and status codes (401/403/404/409/400), CSRF header and foreign `Origin` refused, stale `sessionVersion` and tampered cookies dropped, suspended users signed out, test sign-in absent in production, forged Google callbacks rejected, CSV formula injection neutralised, draft media hidden until published.
+- **Experience (v0.3)**: dark mode applies and persists, ⌘K navigates, saved internships, and an axe scan (WCAG 2 A/AA) with no serious or critical violations on public and student pages in both themes.
 
 ## Gherkin scenarios (`features/`)
 
@@ -44,18 +47,28 @@ the same server-side rules (the E2E server seeds only the owner email, one offic
 
 ## Latest recorded results
 
-Run locally on **7 December 2026** (Windows 11, Node 24.16), all commands executed in this order:
+Run locally on **7 December 2026** after the v0.3.0 split (Windows 11, Node 24.16):
 
 | Check | Result |
 |---|---|
-| `npm run typecheck` | ✅ exit 0 (packages, tests, web, changelog) |
-| `npm run lint` | ✅ exit 0, 0 errors, 0 warnings |
-| `npm run test:coverage` | ✅ 10 files, **146 tests passed** (87 unit + 59 integration) |
-| Coverage (core + services) | statements 64.29% · branches 62.29% · functions 65.38% · lines 69.58% |
+| `npm run typecheck` | ✅ exit 0 (shared, tests, API, web, changelog) |
+| `npm run lint` | ✅ exit 0, 0 errors, 0 warnings (including the frontend import boundary rule) |
+| `npx vitest run` | ✅ 14 files, **189 tests passed** (103 unit + 67 integration + 19 API HTTP) |
+| Coverage (`shared/src` + `api/src`) | statements 61.0% · branches 57.5% · functions 55.3% · lines 64.9% (the scope now includes the HTTP layer and bootstrap code, so it is not comparable with the v0.2.0 figure below) |
 | `npm run bdd` | ✅ **19 scenarios / 93 steps passed** |
-| `npx playwright test` | ✅ **10 / 10 passed** (1.1 min) |
-| `npm run build` (both apps) | ✅ succeeded |
-| Production hardening check | `ENABLE_TEST_AUTH=true` with `NODE_ENV=production` → server refuses (500, "Test sign-in must never be enabled in production."); with it off, no test form is rendered, and POSTing to the test callback redirects to `?error=Configuration` without a session cookie |
+| `npm run test:e2e` | ✅ **17 / 17 passed** (10-step journey through the API + 7 experience/accessibility checks, 1.7 min) |
+| `npm run build` | ✅ API bundle, web and changelog production builds succeeded |
+| Production hardening | the bundled API exits on start with "Test sign-in must never be enabled in production." when `ENABLE_TEST_AUTH=true` and `NODE_ENV=production` |
+| `npm audit` | 0 vulnerabilities |
 
-Not yet executed: the GitHub Actions workflow (the repository has not been pushed), Docker image builds (Docker is not
-installed on the development machine), and a real Google sign-in (needs the OAuth client from the setup guide).
+Not yet executed: the GitHub Actions workflow (the repository has not been pushed), the Docker image builds (Docker is
+not installed on the development machine; CI builds them), and a complete real Google sign-in (the redirect to Google's
+account picker with the correct redirect URI, PKCE, state and nonce was verified; finishing it needs a person).
+
+### Previous result (v0.2.0, tag `v0.2.0-monolith`)
+
+| Check | Result |
+|---|---|
+| Vitest | 10 files, 146 tests (87 unit + 59 integration); coverage of core + services: statements 64.29% · branches 62.29% · functions 65.38% · lines 69.58% |
+| BDD | 19 scenarios / 93 steps |
+| Playwright | 10 / 10 |

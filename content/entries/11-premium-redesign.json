@@ -1,0 +1,334 @@
+{
+  "slug": "premium-redesign",
+  "chapter": 11,
+  "title": "A premium redesign, in light and dark",
+  "tagline": "“Same rules, a better experience.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 4,
+  "category": "ui",
+  "workStatus": "completed",
+  "storyIds": [],
+  "summary": "Every screen was redesigned with a new visual system, a dark theme and richer dashboards. The before/after pairs use the same demo data and the same screens.",
+  "problem": "v0.2.0 was clean but plain: one light theme, flat statistic tiles, no charts outside the Owner area and a basic navigation shell. The team wanted the product to look impressive in the final demo, without changing any rule a user depends on.",
+  "implementation": "A new set of colour tokens drives both themes, with an indigo-to-violet brand gradient and status colours kept only for statuses. The shell gained a collapsible sidebar, a glass top bar with breadcrumbs, a theme switch and a ⌘K command palette. Dashboards now show statistic cards with sparklines and week-over-week changes, gradient trend charts and a postings donut. The landing page has an animated hero, live counters from the API, a feature grid and tabs that explain each role. Cards, the sign-in page, the status stepper and empty states were redrawn.",
+  "technical": "The colours are OKLCH variables for light and dark. The theme follows the system by default and never flashes on load (next-themes). Charts read the same CSS variables, so they switch with the theme. Animations use Motion and the browser's reduced-motion setting turns them off. Company tiles use a deterministic gradient per name, and the sidebar's collapsed state is kept in a cookie so the server renders it correctly.",
+  "collaboration": "The before images were captured from the tagged v0.2.0 build before any code changed. The after images were captured from this build with the same fictional demo data (scripts/capture-v03-screenshots.ts). The design still needs feedback from real users in the Sprint 4 feedback round.",
+  "testing": "An automated accessibility scan (axe, WCAG 2 A and AA rules) runs in the Playwright suite on the landing, browse and sign-in pages and on the student dashboard, applications and saved pages, in both light and dark mode: no serious or critical violations on 7 December 2026. Separate tests check that the theme switch applies dark mode and keeps it after a reload.",
+  "images": [
+    {
+      "file": "redesign/before-landing.png",
+      "type": "before",
+      "caption": "The landing page in v0.2.0.",
+      "alt": "The landing page in v0.2.0.",
+      "pairId": "landing",
+      "downloadName": "redesign-landing-before"
+    },
+    {
+      "file": "redesign/after-landing.png",
+      "type": "after",
+      "caption": "The landing page after the redesign (light theme).",
+      "alt": "The landing page after the redesign (light theme).",
+      "pairId": "landing",
+      "downloadName": "redesign-landing-after"
+    },
+    {
+      "file": "redesign/before-sign-in.png",
+      "type": "before",
+      "caption": "Sign-in in v0.2.0.",
+      "alt": "Sign-in in v0.2.0.",
+      "pairId": "sign-in",
+      "downloadName": "redesign-sign-in-before"
+    },
+    {
+      "file": "redesign/after-sign-in.png",
+      "type": "after",
+      "caption": "Sign-in after the redesign (light theme).",
+      "alt": "Sign-in after the redesign (light theme).",
+      "pairId": "sign-in",
+      "downloadName": "redesign-sign-in-after"
+    },
+    {
+      "file": "redesign/before-browse.png",
+      "type": "before",
+      "caption": "Browsing internships in v0.2.0.",
+      "alt": "Browsing internships in v0.2.0.",
+      "pairId": "browse",
+      "downloadName": "redesign-browse-before"
+    },
+    {
+      "file": "redesign/after-browse.png",
+      "type": "after",
+      "caption": "Browsing internships after the redesign (light theme).",
+      "alt": "Browsing internships after the redesign (light theme).",
+      "pairId": "browse",
+      "downloadName": "redesign-browse-after"
+    },
+    {
+      "file": "redesign/before-student-dashboard.png",
+      "type": "before",
+      "caption": "The student dashboard in v0.2.0.",
+      "alt": "The student dashboard in v0.2.0.",
+      "pairId": "student-dashboard",
+      "downloadName": "redesign-student-dashboard-before"
+    },
+    {
+      "file": "redesign/after-student-dashboard.png",
+      "type": "after",
+      "caption": "The student dashboard after the redesign (light theme).",
+      "alt": "The student dashboard after the redesign (light theme).",
+      "pairId": "student-dashboard",
+      "downloadName": "redesign-student-dashboard-after"
+    },
+    {
+      "file": "redesign/before-internship-detail.png",
+      "type": "before",
+      "caption": "An internship and the apply panel in v0.2.0.",
+      "alt": "An internship and the apply panel in v0.2.0.",
+      "pairId": "internship-detail",
+      "downloadName": "redesign-internship-detail-before"
+    },
+    {
+      "file": "redesign/after-internship-detail.png",
+      "type": "after",
+      "caption": "An internship and the apply panel after the redesign (light theme).",
+      "alt": "An internship and the apply panel after the redesign (light theme).",
+      "pairId": "internship-detail",
+      "downloadName": "redesign-internship-detail-after"
+    },
+    {
+      "file": "redesign/before-my-applications.png",
+      "type": "before",
+      "caption": "My applications in v0.2.0.",
+      "alt": "My applications in v0.2.0.",
+      "pairId": "my-applications",
+      "downloadName": "redesign-my-applications-before"
+    },
+    {
+      "file": "redesign/after-my-applications.png",
+      "type": "after",
+      "caption": "My applications after the redesign (light theme).",
+      "alt": "My applications after the redesign (light theme).",
+      "pairId": "my-applications",
+      "downloadName": "redesign-my-applications-after"
+    },
+    {
+      "file": "redesign/before-application-timeline.png",
+      "type": "before",
+      "caption": "An application's status timeline in v0.2.0.",
+      "alt": "An application's status timeline in v0.2.0.",
+      "pairId": "application-timeline",
+      "downloadName": "redesign-application-timeline-before"
+    },
+    {
+      "file": "redesign/after-application-timeline.png",
+      "type": "after",
+      "caption": "An application's status timeline after the redesign (light theme).",
+      "alt": "An application's status timeline after the redesign (light theme).",
+      "pairId": "application-timeline",
+      "downloadName": "redesign-application-timeline-after"
+    },
+    {
+      "file": "redesign/before-recruiter-dashboard.png",
+      "type": "before",
+      "caption": "The recruiter dashboard in v0.2.0.",
+      "alt": "The recruiter dashboard in v0.2.0.",
+      "pairId": "recruiter-dashboard",
+      "downloadName": "redesign-recruiter-dashboard-before"
+    },
+    {
+      "file": "redesign/after-recruiter-dashboard.png",
+      "type": "after",
+      "caption": "The recruiter dashboard after the redesign (light theme).",
+      "alt": "The recruiter dashboard after the redesign (light theme).",
+      "pairId": "recruiter-dashboard",
+      "downloadName": "redesign-recruiter-dashboard-after"
+    },
+    {
+      "file": "redesign/before-create-internship.png",
+      "type": "before",
+      "caption": "Creating an internship in v0.2.0.",
+      "alt": "Creating an internship in v0.2.0.",
+      "pairId": "create-internship",
+      "downloadName": "redesign-create-internship-before"
+    },
+    {
+      "file": "redesign/after-create-internship.png",
+      "type": "after",
+      "caption": "Creating an internship after the redesign (light theme).",
+      "alt": "Creating an internship after the redesign (light theme).",
+      "pairId": "create-internship",
+      "downloadName": "redesign-create-internship-after"
+    },
+    {
+      "file": "redesign/before-applicants.png",
+      "type": "before",
+      "caption": "Applicants in v0.2.0.",
+      "alt": "Applicants in v0.2.0.",
+      "pairId": "applicants",
+      "downloadName": "redesign-applicants-before"
+    },
+    {
+      "file": "redesign/after-applicants.png",
+      "type": "after",
+      "caption": "Applicants after the redesign (light theme).",
+      "alt": "Applicants after the redesign (light theme).",
+      "pairId": "applicants",
+      "downloadName": "redesign-applicants-after"
+    },
+    {
+      "file": "redesign/before-applicant-detail.png",
+      "type": "before",
+      "caption": "An applicant and the status workflow in v0.2.0.",
+      "alt": "An applicant and the status workflow in v0.2.0.",
+      "pairId": "applicant-detail",
+      "downloadName": "redesign-applicant-detail-before"
+    },
+    {
+      "file": "redesign/after-applicant-detail.png",
+      "type": "after",
+      "caption": "An applicant and the status workflow after the redesign (light theme).",
+      "alt": "An applicant and the status workflow after the redesign (light theme).",
+      "pairId": "applicant-detail",
+      "downloadName": "redesign-applicant-detail-after"
+    },
+    {
+      "file": "redesign/before-career-office-dashboard.png",
+      "type": "before",
+      "caption": "The Career Office dashboard in v0.2.0.",
+      "alt": "The Career Office dashboard in v0.2.0.",
+      "pairId": "career-office-dashboard",
+      "downloadName": "redesign-career-office-dashboard-before"
+    },
+    {
+      "file": "redesign/after-career-office-dashboard.png",
+      "type": "after",
+      "caption": "The Career Office dashboard after the redesign (light theme).",
+      "alt": "The Career Office dashboard after the redesign (light theme).",
+      "pairId": "career-office-dashboard",
+      "downloadName": "redesign-career-office-dashboard-after"
+    },
+    {
+      "file": "redesign/before-review-panel.png",
+      "type": "before",
+      "caption": "The review decision panel in v0.2.0.",
+      "alt": "The review decision panel in v0.2.0.",
+      "pairId": "review-panel",
+      "downloadName": "redesign-review-panel-before"
+    },
+    {
+      "file": "redesign/after-review-panel.png",
+      "type": "after",
+      "caption": "The review decision panel after the redesign (light theme).",
+      "alt": "The review decision panel after the redesign (light theme).",
+      "pairId": "review-panel",
+      "downloadName": "redesign-review-panel-after"
+    },
+    {
+      "file": "redesign/before-owner-overview.png",
+      "type": "before",
+      "caption": "The Owner overview in v0.2.0.",
+      "alt": "The Owner overview in v0.2.0.",
+      "pairId": "owner-overview",
+      "downloadName": "redesign-owner-overview-before"
+    },
+    {
+      "file": "redesign/after-owner-overview.png",
+      "type": "after",
+      "caption": "The Owner overview after the redesign (light theme).",
+      "alt": "The Owner overview after the redesign (light theme).",
+      "pairId": "owner-overview",
+      "downloadName": "redesign-owner-overview-after"
+    },
+    {
+      "file": "redesign/before-owner-users.png",
+      "type": "before",
+      "caption": "User management in v0.2.0.",
+      "alt": "User management in v0.2.0.",
+      "pairId": "owner-users",
+      "downloadName": "redesign-owner-users-before"
+    },
+    {
+      "file": "redesign/after-owner-users.png",
+      "type": "after",
+      "caption": "User management after the redesign (light theme).",
+      "alt": "User management after the redesign (light theme).",
+      "pairId": "owner-users",
+      "downloadName": "redesign-owner-users-after"
+    },
+    {
+      "file": "redesign/before-mobile-browse.png",
+      "type": "before",
+      "caption": "Browsing on a phone in v0.2.0.",
+      "alt": "Browsing on a phone in v0.2.0.",
+      "pairId": "mobile-browse",
+      "downloadName": "redesign-mobile-browse-before"
+    },
+    {
+      "file": "redesign/after-mobile-browse.png",
+      "type": "after",
+      "caption": "Browsing on a phone after the redesign (light theme).",
+      "alt": "Browsing on a phone after the redesign (light theme).",
+      "pairId": "mobile-browse",
+      "downloadName": "redesign-mobile-browse-after"
+    },
+    {
+      "file": "redesign/dark-landing.png",
+      "type": "gallery",
+      "caption": "The landing page in dark mode.",
+      "alt": "The landing page in dark mode.",
+      "downloadName": "redesign-landing-dark"
+    },
+    {
+      "file": "redesign/dark-student-dashboard.png",
+      "type": "gallery",
+      "caption": "The student dashboard in dark mode.",
+      "alt": "The student dashboard in dark mode.",
+      "downloadName": "redesign-student-dashboard-dark"
+    },
+    {
+      "file": "redesign/dark-internship-detail.png",
+      "type": "gallery",
+      "caption": "An internship in dark mode.",
+      "alt": "An internship in dark mode.",
+      "downloadName": "redesign-internship-detail-dark"
+    },
+    {
+      "file": "redesign/dark-owner-overview.png",
+      "type": "gallery",
+      "caption": "The Owner overview in dark mode.",
+      "alt": "The Owner overview in dark mode.",
+      "downloadName": "redesign-owner-overview-dark"
+    },
+    {
+      "file": "redesign/dark-recruiter-dashboard.png",
+      "type": "gallery",
+      "caption": "The recruiter dashboard in dark mode.",
+      "alt": "The recruiter dashboard in dark mode.",
+      "downloadName": "redesign-recruiter-dashboard-dark"
+    },
+    {
+      "file": "redesign/dark-career-office-dashboard.png",
+      "type": "gallery",
+      "caption": "The Career Office dashboard in dark mode.",
+      "alt": "The Career Office dashboard in dark mode.",
+      "downloadName": "redesign-career-office-dashboard-dark"
+    },
+    {
+      "file": "redesign/dark-application-timeline.png",
+      "type": "gallery",
+      "caption": "A status timeline in dark mode.",
+      "alt": "A status timeline in dark mode.",
+      "downloadName": "redesign-application-timeline-dark"
+    },
+    {
+      "file": "redesign/dark-browse.png",
+      "type": "gallery",
+      "caption": "Browsing internships in dark mode.",
+      "alt": "Browsing internships in dark mode.",
+      "downloadName": "redesign-browse-dark"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

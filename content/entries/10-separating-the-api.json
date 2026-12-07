@@ -1,0 +1,46 @@
+{
+  "slug": "separating-the-api",
+  "chapter": 10,
+  "title": "Separating the API from the frontend",
+  "tagline": "“The UI renders. The API decides.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 4,
+  "category": "architecture",
+  "workStatus": "completed",
+  "storyIds": [],
+  "summary": "The backend moved out of the Next.js app into its own NestJS API. Both websites are now frontend-only clients that hold no database credentials or sign-in secrets.",
+  "problem": "In v0.2.0 the platform was one Next.js application that rendered pages and also contained the backend: Server Actions talked to MongoDB directly and Auth.js ran inside the web server. That made the business rules unusable by any other client, forced database credentials into every frontend process (the journey site opened its own connection too), and meant the UI could not be deployed or scaled on its own. The team asked for the API to be a separate project.",
+  "implementation": "The repository became four projects: api/ (NestJS 12), web/ and changelog/ (Next.js, frontend only) and shared/ (contracts). The existing business rules, authorization checks and audit logging moved into api/src/domain unchanged, behind thin controllers for the public site, students, recruiters, the Career Office, the Owner and the Development Journey. Google sign-in moved into the API too. The web app now calls the API over HTTP and forwards /api/* to it, so the Google redirect URI did not change. The previous version is kept as the git tag v0.2.0-monolith.",
+  "technical": "Every request passes four global guards: the session cookie (a signed token holding only the user id and session version) is checked and the user is reloaded from MongoDB; writes must carry an X-IJB-CSRF header from an allowed Origin; @Roles rejects the wrong role early; Owner writes are rate limited. Google OpenID Connect uses PKCE, state and nonce, stored in an encrypted ten-minute cookie. Errors share one envelope with a request id, logs are structured with cookies and OAuth codes redacted, and Swagger documentation is generated from the same Zod schemas the domain validates with. A lint rule fails the build if a frontend imports mongoose, next-auth, sharp or the API's code. Each project has its own Dockerfile, and only the two frontends publish ports.",
+  "collaboration": "This change was not in the original forecast. It is an architecture improvement made during the Sprint 4 \"improvement and final release\" window and still needs the team's review in a pull request and the Product Owner's acceptance in the sprint review.",
+  "testing": "Full local run on 7 December 2026 after the split:\n• TypeScript and ESLint: no errors and no warnings across shared, the API, both frontends and the tests.\n• Vitest: 189 tests passed in 14 files: 103 unit, 67 integration on an in-memory MongoDB, and 19 new HTTP tests that start the real NestJS app (401/403/404 answers, CSRF header and Origin checks, stale and tampered sessions, test sign-in absent in production, a forged Google callback, CSV injection, draft media hidden).\n• Cucumber: 19 scenarios and 93 steps passed, unchanged on the moved domain layer.\n• Playwright: 17 of 17 passed, including the 10-step hiring journey now running through the API.\n• Production builds of the API bundle and both frontends succeeded, and the production API refuses to start with test sign-in enabled.\nNot run yet: the GitHub Actions workflow (not pushed) and the Docker images (Docker is not installed on the development machine).",
+  "images": [
+    {
+      "file": "architecture/before-architecture-monolith.png",
+      "type": "before",
+      "caption": "v0.2.0: one Next.js app rendered pages, ran Auth.js and talked to MongoDB.",
+      "alt": "Architecture diagram of the v0.2.0 monolith",
+      "pairId": "architecture",
+      "downloadName": "architecture-v0.2-monolith"
+    },
+    {
+      "file": "architecture/after-architecture-api.png",
+      "type": "after",
+      "caption": "v0.3.0: two frontend-only Next.js apps call one NestJS API, the only service with secrets.",
+      "alt": "Architecture diagram of the v0.3.0 API split",
+      "pairId": "architecture",
+      "downloadName": "architecture-v0.3-api"
+    },
+    {
+      "file": "architecture/api-docs-swagger.png",
+      "type": "gallery",
+      "caption": "The API documents itself at /api/docs (Swagger UI, OpenAPI 3).",
+      "alt": "Swagger UI listing the API endpoints",
+      "pairId": "api-docs-swagger",
+      "downloadName": "api-docs-swagger"
+    }
+  ],
+  "links": [],
+  "publish": true
+}
