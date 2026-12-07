@@ -1,14 +1,16 @@
 import { APPLICATION_STATUSES, INTERNSHIP_STATUSES, ROLES, todayInZone, type ApplicationStatus, type InternshipStatus, type Role } from '@ijb/shared';
 import { Application, AuditLog, CareerOffice, Company, Internship, User } from '@ijb/api/database';
 import { authorize, requireCareerOfficeId, requireCompanyId, type ServiceContext } from './context';
+import { companyApplicationTrend } from './engagement';
 import { oid } from './util';
+import type { CareerOfficeStats, PlatformOverview, RecruiterStats } from '@ijb/shared';
 
 function zeroed<K extends string>(keys: readonly K[]): Record<K, number> {
   return Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>;
 }
 
 /** Owner overview. Every figure is computed live from MongoDB. */
-export async function getPlatformOverview(ctx: ServiceContext, days = 30) {
+export async function getPlatformOverview(ctx: ServiceContext, days = 30): Promise<PlatformOverview> {
   authorize(ctx, 'analytics:view');
   const since = new Date(ctx.now.getTime() - days * 86_400_000);
 
@@ -67,7 +69,7 @@ export async function getPlatformOverview(ctx: ServiceContext, days = 30) {
 }
 
 /** Small dashboards for the other roles. Each one is scoped to the caller. */
-export async function getRecruiterStats(ctx: ServiceContext) {
+export async function getRecruiterStats(ctx: ServiceContext): Promise<RecruiterStats> {
   const actor = authorize(ctx, 'application:view-company');
   const companyId = oid(requireCompanyId(actor));
   const [internships, apps] = await Promise.all([
@@ -78,10 +80,10 @@ export async function getRecruiterStats(ctx: ServiceContext) {
   for (const r of internships) i[r._id] = r.n;
   const a = zeroed(APPLICATION_STATUSES);
   for (const r of apps) a[r._id] = r.n;
-  return { internshipsByStatus: i, applicationsByStatus: a };
+  return { internshipsByStatus: i, applicationsByStatus: a, trend: await companyApplicationTrend(ctx) };
 }
 
-export async function getCareerOfficeStats(ctx: ServiceContext) {
+export async function getCareerOfficeStats(ctx: ServiceContext): Promise<CareerOfficeStats> {
   const actor = authorize(ctx, 'internship:review');
   const match = actor.role === 'OWNER' ? {} : { careerOfficeId: oid(requireCareerOfficeId(actor)) };
   const rows = await Internship.aggregate<{ _id: InternshipStatus; n: number }>([{ $match: match }, { $group: { _id: '$status', n: { $sum: 1 } } }]);

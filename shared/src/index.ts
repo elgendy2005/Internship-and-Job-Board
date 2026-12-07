@@ -8,3 +8,4 @@ export * from './permissions';
 export * from './schemas';
 export * from './stories';
 export * from './slug';
+export * from './api-types';

@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/.next/**', '**/.next-*/**', '**/next-env.d.ts', 'coverage/**', 'playwright-report/**', 'test-results/**', '.data/**', 'storage/**'],
+    ignores: ['**/node_modules/**', '**/.next/**', '**/.next-*/**', '**/next-env.d.ts', 'coverage/**', '**/dist/**', 'playwright-report/**', 'test-results/**', '.data/**', 'storage/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

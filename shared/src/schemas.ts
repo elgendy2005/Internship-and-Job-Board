@@ -302,3 +302,5 @@ export function fieldErrorsOf(error: z.ZodError): Record<string, string[]> {
   }
   return out;
 }
+
+export type InternshipSearchParams = z.output<typeof internshipSearchSchema>;

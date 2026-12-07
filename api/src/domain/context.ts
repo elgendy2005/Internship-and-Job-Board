@@ -4,21 +4,11 @@ import {
   forbidden,
   unauthenticated,
   type Permission,
-  type Role,
-  type UserStatus,
 } from '@ijb/shared';
 import { DEFAULT_TIMEZONE } from '@ijb/shared';
+import type { Actor } from '@ijb/shared';
+export type { Actor };
 
-/** The authenticated user as loaded fresh from MongoDB for this request. Never built from client input. */
-export interface Actor {
-  id: string;
-  email: string;
-  name: string;
-  role: Role;
-  status: UserStatus;
-  companyId: string | null;
-  careerOfficeId: string | null;
-}
 
 export interface ServiceContext {
   actor: Actor | null;

@@ -1,6 +1,8 @@
 import { validation, fieldErrorsOf } from '@ijb/shared';
 import type { z } from 'zod';
 import { Types } from 'mongoose';
+import type { Page } from '@ijb/shared';
+export type { Page };
 
 export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
   const r = schema.safeParse(input);
@@ -18,13 +20,6 @@ export const idOf = (v: unknown): string | null => {
   return String(v);
 };
 
-export interface Page<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
-  pageCount: number;
-}
 
 export function pageArgs(page: number | undefined, pageSize: number, max = 100) {
   const size = Math.min(Math.max(1, pageSize), max);

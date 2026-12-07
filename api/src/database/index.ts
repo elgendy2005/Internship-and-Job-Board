@@ -7,3 +7,4 @@ export * from './models/application';
 export * from './models/audit-log';
 export * from './models/changelog';
 export * from './models/platform';
+export * from './models/saved';

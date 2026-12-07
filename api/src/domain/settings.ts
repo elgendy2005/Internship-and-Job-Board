@@ -3,12 +3,9 @@ import { PlatformSettings } from '@ijb/api/database';
 import { recordAudit } from './audit';
 import { authorize, type ServiceContext } from './context';
 import { parseInput } from './util';
+import type { PlatformSettingsView } from '@ijb/shared';
+export type { PlatformSettingsView };
 
-export interface PlatformSettingsView {
-  platformName: string;
-  studentAccessPolicy: StudentAccessPolicy;
-  universityDomains: { domain: string; name: string }[];
-}
 
 export async function getSettings(): Promise<PlatformSettingsView> {
   const doc = await PlatformSettings.findOneAndUpdate(

@@ -15,43 +15,15 @@ import { Application, CareerOffice, Company, Internship, isDuplicateKeyError, Us
 import { recordAudit } from './audit';
 import { authorize, requireCompanyId, type ServiceContext } from './context';
 import { iso, oid, pageArgs, parseInput, toPage, type Page } from './util';
+import type { AuthorizedEmailView, CareerOfficeDetail, CareerOfficeListItem, CareerOfficeView, CompanyDetail, CompanyListItem, CompanyView, OwnCompany } from '@ijb/shared';
+export type { AuthorizedEmailView, CareerOfficeView, CompanyView };
 
 // ---------------------------------------------------------------------------
 // DTOs
 // ---------------------------------------------------------------------------
 
-export interface AuthorizedEmailView {
-  email: string;
-  addedAt: string | null;
-  /** The user currently signed up with this email, if any. */
-  user: { id: string; name: string; role: string } | null;
-}
 
-export interface CompanyView {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  website: string | null;
-  logoUrl: string | null;
-  industry: string;
-  contactEmail: string;
-  contactPhone: string | null;
-  status: OrgStatus;
-  createdAt: string | null;
-  authorizedEmailCount: number;
-}
 
-export interface CareerOfficeView {
-  id: string;
-  name: string;
-  university: string;
-  description: string;
-  contactEmail: string;
-  status: OrgStatus;
-  createdAt: string | null;
-  adminEmailCount: number;
-}
 
 type CompanyLean = {
   _id: { toString(): string };
@@ -164,7 +136,7 @@ async function revokeEmailRole(filter: Record<string, unknown>): Promise<number>
 export async function listCompanies(
   ctx: ServiceContext,
   opts: { q?: string; status?: OrgStatus; page?: number } = {},
-): Promise<Page<CompanyView & { recruiterCount: number; internshipCount: number }>> {
+): Promise<Page<CompanyListItem>> {
   authorize(ctx, 'company:manage');
   const filter: Record<string, unknown> = {};
   if (opts.q) filter.name = { $regex: escapeRegExp(opts.q.slice(0, 80)), $options: 'i' };
@@ -201,7 +173,7 @@ export async function listActiveCompanyNames(): Promise<{ id: string; name: stri
   return docs.map((d) => ({ id: d._id.toString(), name: d.name }));
 }
 
-export async function getCompanyDetail(ctx: ServiceContext, companyId: string) {
+export async function getCompanyDetail(ctx: ServiceContext, companyId: string): Promise<CompanyDetail> {
   authorize(ctx, 'company:manage');
   const id = parseInput(objectIdSchema, companyId);
   const c = await Company.findById(id).lean();
@@ -326,7 +298,7 @@ export async function revokeCompanyEmail(ctx: ServiceContext, companyId: string,
 // Company (Recruiter, own company only)
 // ---------------------------------------------------------------------------
 
-export async function getOwnCompany(ctx: ServiceContext) {
+export async function getOwnCompany(ctx: ServiceContext): Promise<OwnCompany> {
   const actor = authorize(ctx, 'company:view-own');
   const companyId = requireCompanyId(actor);
   const c = await Company.findById(companyId).lean();
@@ -353,7 +325,7 @@ export async function assertCompanyActive(companyId: string): Promise<{ name: st
 export async function listCareerOffices(
   ctx: ServiceContext,
   opts: { q?: string; status?: OrgStatus; page?: number } = {},
-): Promise<Page<CareerOfficeView & { pendingCount: number }>> {
+): Promise<Page<CareerOfficeListItem>> {
   authorize(ctx, 'career-office:manage');
   const filter: Record<string, unknown> = {};
   if (opts.q) filter.name = { $regex: escapeRegExp(opts.q.slice(0, 80)), $options: 'i' };
@@ -377,7 +349,7 @@ export async function listActiveCareerOffices(): Promise<{ id: string; name: str
   return docs.map((d) => ({ id: d._id.toString(), name: d.name, university: d.university }));
 }
 
-export async function getCareerOfficeDetail(ctx: ServiceContext, officeId: string) {
+export async function getCareerOfficeDetail(ctx: ServiceContext, officeId: string): Promise<CareerOfficeDetail> {
   authorize(ctx, 'career-office:manage');
   const id = parseInput(objectIdSchema, officeId);
   const o = await CareerOffice.findById(id).lean();
@@ -393,7 +365,7 @@ export async function getCareerOfficeDetail(ctx: ServiceContext, officeId: strin
   };
 }
 
-export async function getOwnCareerOffice(ctx: ServiceContext) {
+export async function getOwnCareerOffice(ctx: ServiceContext): Promise<CareerOfficeView | null> {
   const actor = authorize(ctx, 'internship:review');
   if (!actor.careerOfficeId) return null;
   const o = await CareerOffice.findById(actor.careerOfficeId).lean();

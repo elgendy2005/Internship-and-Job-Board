@@ -18,22 +18,9 @@ import { z } from 'zod';
 import { recordAudit } from './audit';
 import { authorize, requireSignedIn, type ServiceContext } from './context';
 import { iso, oid, pageArgs, parseInput, toPage, type Page } from './util';
+import type { AuditLogView, OwnProfile, UserDetail, UserView } from '@ijb/shared';
+export type { UserView };
 
-export interface UserView {
-  id: string;
-  name: string;
-  email: string;
-  emailVerified: boolean;
-  image: string | null;
-  role: Role;
-  roleSource: RoleSource;
-  status: UserStatus;
-  university: string | null;
-  company: { id: string; name: string } | null;
-  careerOffice: { id: string; name: string } | null;
-  createdAt: string | null;
-  lastLoginAt: string | null;
-}
 
 type Lean = {
   _id: unknown;
@@ -94,7 +81,7 @@ export async function listUsers(
   return toPage((docs as unknown as Lean[]).map(view), total, page, pageSize);
 }
 
-export async function getUserDetail(ctx: ServiceContext, userId: string) {
+export async function getUserDetail(ctx: ServiceContext, userId: string): Promise<UserDetail> {
   authorize(ctx, 'user:manage');
   const id = parseInput(objectIdSchema, userId);
   const u = await User.findById(id).populate(POPULATE).lean();
@@ -182,14 +169,14 @@ export const profileSchema = z
   })
   .strict(); // unknown keys such as "role" are rejected outright
 
-export async function getOwnProfile(ctx: ServiceContext) {
+export async function getOwnProfile(ctx: ServiceContext): Promise<OwnProfile> {
   const actor = requireSignedIn(ctx);
   const u = await User.findById(actor.id).populate(POPULATE).lean();
   if (!u) throw notFound('User not found.');
   return { ...view(u as unknown as Lean), headline: u.headline ?? null, defaultCvUrl: u.defaultCvUrl ?? null };
 }
 
-export async function updateOwnProfile(ctx: ServiceContext, input: unknown) {
+export async function updateOwnProfile(ctx: ServiceContext, input: unknown): Promise<OwnProfile> {
   const actor = requireSignedIn(ctx);
   const data = parseInput(profileSchema, input);
   await User.updateOne({ _id: actor.id }, { $set: data });
@@ -203,7 +190,7 @@ export async function updateOwnProfile(ctx: ServiceContext, input: unknown) {
 export async function listAuditLogs(
   ctx: ServiceContext,
   opts: { action?: string; q?: string; page?: number } = {},
-) {
+): Promise<Page<AuditLogView>> {
   authorize(ctx, 'audit:view');
   const filter: Record<string, unknown> = {};
   if (opts.action && (AUDIT_ACTIONS as readonly string[]).includes(opts.action)) filter.action = opts.action;

@@ -11,6 +11,7 @@ export const PERMISSIONS = {
   'internship:edit-own': ['RECRUITER'],
   'internship:review': ['CAREER_OFFICE', 'OWNER'],
   'internship:view-all': ['OWNER'],
+  'internship:save': ['STUDENT'],
   'application:apply': ['STUDENT'],
   'application:view-own': ['STUDENT'],
   'application:view-company': ['RECRUITER'],
@@ -24,6 +25,7 @@ export const PERMISSIONS = {
   'settings:manage': ['OWNER'],
   'analytics:view': ['OWNER'],
   'changelog:manage': ['OWNER'],
+  'activity:view': ['OWNER', 'CAREER_OFFICE', 'RECRUITER', 'STUDENT'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

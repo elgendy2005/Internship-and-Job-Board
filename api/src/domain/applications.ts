@@ -18,30 +18,10 @@ import { authorize, requireCompanyId, type ServiceContext } from './context';
 import { assertCompanyActive } from './organizations';
 import { consumeRateLimit, RATE_LIMITS } from './rate-limit';
 import { iso, oid, pageArgs, parseInput, toPage, type Page } from './util';
+import type { ApplicationView, StatusChangeView } from '@ijb/shared';
+export type { ApplicationView, StatusChangeView };
 
-export interface StatusChangeView {
-  from: ApplicationStatus | null;
-  to: ApplicationStatus;
-  changedByRole: string;
-  note: string | null;
-  at: string;
-}
 
-export interface ApplicationView {
-  id: string;
-  status: ApplicationStatus;
-  cvUrl: string;
-  appliedAt: string;
-  updatedAt: string;
-  internship: { id: string; title: string; deadlineDate: string; location: string };
-  company: { id: string; name: string; logoUrl: string | null };
-  /** Only exposed to the recruiter of the company and to the Owner. */
-  student?: { id: string; name: string; university: string | null; email?: string };
-  history: StatusChangeView[];
-  allowedNext: ApplicationStatus[];
-  /** The latest note left for the student (e.g. a rejection reason). */
-  latestNote: string | null;
-}
 
 type Lean = {
   _id: unknown;

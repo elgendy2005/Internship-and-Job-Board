@@ -22,46 +22,10 @@ import { recordAudit } from './audit';
 import { authorize, requireCareerOfficeId, requireCompanyId, type ServiceContext } from './context';
 import { assertCareerOfficeActive, assertCompanyActive } from './organizations';
 import { iso, oid, pageArgs, parseInput, toPage, type Page } from './util';
+import type { InternshipSearchResult, InternshipView, ReviewEventView } from '@ijb/shared';
+export type { InternshipView, ReviewEventView };
 
-export interface ReviewEventView {
-  decision: 'SUBMITTED' | 'APPROVED' | 'REJECTED' | 'RESUBMITTED';
-  reason: string | null;
-  actorRole: string;
-  at: string;
-}
 
-export interface InternshipView {
-  id: string;
-  title: string;
-  description: string;
-  company: { id: string; name: string; logoUrl: string | null; website: string | null; industry: string | null };
-  careerOffice: { id: string; name: string } | null;
-  location: string;
-  workArrangement: WorkArrangement;
-  type: InternshipType;
-  skills: string[];
-  qualifications: string[];
-  requirements: string;
-  durationWeeks: number;
-  positions: number;
-  deadlineDate: string;
-  deadlineAt: string;
-  compensation: { amount: number; currency: string; period: CompensationPeriod } | null;
-  links: { label: string; url: string }[];
-  status: InternshipStatus;
-  rejectionReason: string | null;
-  isOpen: boolean;
-  /** Approved, open, and before the deadline at the time of the request. */
-  acceptingApplications: boolean;
-  deadlinePassed: boolean;
-  /** Whole days until the deadline day ends (0 on the last day, -1 once passed), at request time. */
-  daysLeft: number;
-  applicationCount: number;
-  createdAt: string;
-  updatedAt: string;
-  reviewedAt: string | null;
-  reviewHistory?: ReviewEventView[];
-}
 
 type Populated = Omit<InternshipDoc, 'companyId' | 'careerOfficeId'> & {
   companyId: { _id: unknown; name: string; logoUrl?: string | null; website?: string | null; industry?: string | null } | null;
@@ -341,7 +305,7 @@ async function activeCompanyIds() {
 export async function searchInternships(
   rawParams: Record<string, string | string[] | undefined>,
   now: Date = new Date(),
-): Promise<Page<InternshipView> & { params: ReturnType<typeof internshipSearchSchema.parse> }> {
+): Promise<InternshipSearchResult> {
   const flat = Object.fromEntries(Object.entries(rawParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
   const params = internshipSearchSchema.parse(flat);
 
@@ -377,6 +341,18 @@ export async function getPublicInternship(internshipId: string, now: Date = new 
     throw notFound('Internship not found.');
   }
   return view(doc, now);
+}
+
+/** Approved postings of active companies, in the order of `ids`. Used for students' saved lists. */
+export async function listPublicInternshipsByIds(ids: string[], now: Date = new Date()): Promise<InternshipView[]> {
+  if (ids.length === 0) return [];
+  const docs = (await Internship.find({ _id: { $in: ids.map(oid) }, status: 'APPROVED' })
+    .populate([...POPULATE])
+    .lean()) as unknown as Populated[];
+  const byId = new Map(
+    docs.filter((d) => (d.companyId as { status?: string } | null)?.status === 'ACTIVE').map((d) => [String(d._id), view(d, now)]),
+  );
+  return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
 export async function listFeaturedInternships(limit = 6, now: Date = new Date()): Promise<InternshipView[]> {

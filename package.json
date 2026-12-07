@@ -30,7 +30,8 @@
     "seed:demo": "tsx --env-file-if-exists=.env api/scripts/seed-demo.ts",
     "changelog:import": "tsx --env-file-if-exists=.env api/scripts/import-changelog.ts",
     "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts",
-    "db:local": "tsx api/scripts/dev-db.ts"
+    "db:local": "tsx api/scripts/dev-db.ts",
+    "test:api": "vitest run --project api"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",

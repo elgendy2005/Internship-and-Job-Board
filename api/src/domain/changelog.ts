@@ -22,62 +22,16 @@ import { recordAudit } from './audit';
 import { authorize, type ServiceContext } from './context';
 import { consumeRateLimit, RATE_LIMITS } from './rate-limit';
 import { iso, parseInput } from './util';
+import type { ChangelogEntryView, ChangelogImageView, ContributorView, TeamMemberView } from '@ijb/shared';
+export type { ChangelogEntryView, ChangelogImageView, ContributorView };
 
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 export const MAX_IMAGES_PER_ENTRY = 40;
 const FORMAT_TO_MIME = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' } as const;
 type ImageFormat = keyof typeof FORMAT_TO_MIME;
 
-export interface ChangelogImageView {
-  id: string;
-  key: string;
-  origin: 'storage' | 'public';
-  type: ImageType;
-  pairId: string | null;
-  caption: string;
-  alt: string;
-  order: number;
-  width: number;
-  height: number;
-  mime: string;
-  size: number;
-  downloadName: string;
-  source: string | null;
-}
 
-export interface ContributorView {
-  memberId: string;
-  name: string;
-  contribution: string;
-  verifiedAt: string | null;
-}
 
-export interface ChangelogEntryView {
-  id: string;
-  slug: string;
-  chapter: number;
-  title: string;
-  tagline: string;
-  date: string;
-  dateIsVerified: boolean;
-  sprint: number;
-  category: ChangelogCategory;
-  summary: string;
-  problem: string;
-  implementation: string;
-  technical: string;
-  collaboration: string;
-  testing: string;
-  storyIds: string[];
-  workStatus: WorkStatus;
-  publishState: PublishState;
-  publishedAt: string | null;
-  origin: 'static' | 'cms';
-  contributors: ContributorView[];
-  images: ChangelogImageView[];
-  links: { kind: string; label: string; url: string }[];
-  updatedAt: string | null;
-}
 
 const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
@@ -177,7 +131,7 @@ export async function isPublishedImageKey(key: string): Promise<boolean> {
   return !!(await ChangelogEntry.exists({ publishState: 'published', images: { $elemMatch: { key, origin: 'storage' } } }));
 }
 
-export async function listTeamMembers() {
+export async function listTeamMembers(): Promise<TeamMemberView[]> {
   const docs = await TeamMember.find({}).sort({ order: 1, name: 1 }).lean();
   return docs.map((m) => ({
     id: m._id.toString(),
@@ -207,7 +161,7 @@ export async function readImageBytes(image: Pick<ChangelogImageView, 'key' | 'or
 // Owner CMS
 // ---------------------------------------------------------------------------
 
-export async function listAllEntries(ctx: ServiceContext, opts: { publishState?: PublishState } = {}) {
+export async function listAllEntries(ctx: ServiceContext, opts: { publishState?: PublishState } = {}): Promise<ChangelogEntryView[]> {
   authorize(ctx, 'changelog:manage');
   const filter: Record<string, unknown> = {};
   if (opts.publishState) filter.publishState = opts.publishState;
