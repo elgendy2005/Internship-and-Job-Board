@@ -23,7 +23,7 @@ export function StatusStepper({ status }: { status: ApplicationStatus }) {
   );
 }
 
-export function StatusTimeline({ history }: { history: StatusChangeView[] }) {
+export function StatusTimeline({ history, viewer = 'staff' }: { history: StatusChangeView[]; viewer?: 'student' | 'staff' }) {
   const items = [...history].reverse();
   return (
     <ol className="relative flex flex-col gap-6 ps-7 before:absolute before:inset-y-1 before:start-[9px] before:w-px before:bg-border">
@@ -53,7 +53,7 @@ export function StatusTimeline({ history }: { history: StatusChangeView[] }) {
             </time>
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            by {h.changedByRole === 'STUDENT' ? 'you' : LABELS.role[h.changedByRole as keyof typeof LABELS.role] ?? h.changedByRole}
+            by {h.changedByRole === 'STUDENT' ? (viewer === 'student' ? 'you' : 'the student') : LABELS.role[h.changedByRole as keyof typeof LABELS.role] ?? h.changedByRole}
           </p>
           {h.note ? <p className="mt-2 rounded-md bg-secondary px-3 py-2 text-sm">{h.note}</p> : null}
         </li>

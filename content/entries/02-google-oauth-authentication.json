@@ -1,0 +1,38 @@
+{
+  "slug": "google-oauth-authentication",
+  "chapter": 2,
+  "title": "Giving every user a secure identity",
+  "tagline": "“Who are you, and what are you allowed to do?”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 1,
+  "category": "security",
+  "workStatus": "completed",
+  "storyIds": [
+    "IJB-5"
+  ],
+  "summary": "Users sign in with Google. Nobody picks a privileged role for themselves: the server decides every role from trusted data on every request.",
+  "problem": "The original story imagined users choosing a role at registration. That would let anyone call themselves a recruiter or Career Office reviewer, so the team needed real identities and roles that cannot be self-assigned.",
+  "implementation": "Sign-in uses Google OAuth 2.0 through Auth.js. A first sign-in creates a student account. Recruiter and Career Office roles come only from email addresses the Owner authorizes for a company or an office, and the first Owner comes from the INITIAL_OWNER_EMAIL setting. A verified @ecu.edu.eg address shows a university badge, which is informational only and never grants a role.",
+  "technical": "The session cookie holds only the user id and a session version. Each request reloads the user from MongoDB, so suspending someone or revoking their email ends their access immediately. Accounts are never linked automatically by email: a second Google account claiming an existing email is refused. Role grants require Google’s email_verified claim, and the token’s issuer, audience and expiry are re-checked.\n\nDecision log: the team first tried Microsoft Entra ID so students could use university accounts. Creating the app registration needed an Azure directory, and setting one up required payment verification, so the team switched to Google OAuth. Only the free OAuth features are used.",
+  "collaboration": "The decision to drop self-selected roles was a product decision; it changes the acceptance criteria of IJB-5 and should be confirmed in the sprint review. Contributor attribution is pending verification by the Product Owner.",
+  "testing": "Unit tests cover invalid issuers, audiences and expired tokens, unverified emails and escalation attempts. Integration tests on a real in-memory MongoDB cover first sign-in, repeated sign-in, refused account takeover, owner bootstrap, suspended users and immediate role revocation. A development-only test sign-in lets end-to-end tests run without Google and is impossible to enable in production.",
+  "images": [
+    {
+      "file": "authentication/after-sign-in.png",
+      "type": "after",
+      "caption": "Sign in with Google. The page explains how access works and that roles are assigned, never chosen.",
+      "alt": "Sign in with Google. The page explains how access works and that roles are assigned, never chosen.",
+      "downloadName": "IJB-5-google-oauth-sign-in"
+    },
+    {
+      "file": "authentication/student-dashboard-after-sign-in.png",
+      "type": "gallery",
+      "caption": "A student lands on their own dashboard after signing in.",
+      "alt": "A student lands on their own dashboard after signing in.",
+      "downloadName": "IJB-5-student-dashboard"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

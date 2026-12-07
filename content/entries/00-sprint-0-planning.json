@@ -1,0 +1,43 @@
+{
+  "slug": "sprint-0-planning",
+  "chapter": 0,
+  "title": "Planning the product before writing code",
+  "tagline": "“We started with an idea.”",
+  "date": "2026-11-13",
+  "dateIsVerified": true,
+  "sprint": 0,
+  "category": "foundation",
+  "workStatus": "completed",
+  "storyIds": [],
+  "summary": "Before any code, the team agreed what the Internship & Job Board must do: a product vision, a backlog of 15 user stories with acceptance criteria, story points and a sprint forecast.",
+  "problem": "Students find internships through scattered posts and lose track of where they applied. The course brief asked for a product with clear users, four MVP epics and a testable key rule, planned as a real Scrum project over five sprints.",
+  "implementation": "The Product Owner wrote the vision (students, recruiters and the Career Office) and the team turned the brief into 15 user stories (IJB-5 to IJB-25) in Jira, grouped into five activities on a story map. Each story has acceptance criteria written as Given / When / Then.\n\nThe backlog totals 60 story points: 14 MVP stories (55 SP) and one post-MVP story, IJB-9 Search & Filter (5 SP). The forecast plans the MVP by the end of Sprint 3 and the final release in Sprint 4.",
+  "technical": "The key business rule was fixed early so it could be unit-tested first: applications close after the deadline, a student can apply once per posting, and status only moves forward (applied → shortlisted → interview → offer), except to rejected. Offer and rejected are final.",
+  "collaboration": "Roles at the start: Ahmed ElGendy as Product Owner, Ahmed Elbarazany as Scrum Master, and Abdelaziz Amir, Mohamed Alaa and Mohamed Amr as Developers. The brief requires the PO and SM roles to rotate at the start of Sprint 3.\n\nThe estimation document dated 13 November 2026 records the story points as a preliminary relative estimate on the Fibonacci scale, pending the team’s Planning Poker review. It is reported here as preliminary.",
+  "testing": "Every story carries acceptance criteria that later became unit tests and Gherkin scenarios. The team’s Definition of Done requires tests, a reviewed pull request and green CI for each story.",
+  "images": [
+    {
+      "file": "foundation/story-map.png",
+      "type": "gallery",
+      "caption": "The user story map: five activities from “Access Platform” to “Manage Applications”, with the MVP line.",
+      "alt": "The user story map: five activities from “Access Platform” to “Manage Applications”, with the MVP line.",
+      "downloadName": "sprint-0-story-map"
+    },
+    {
+      "file": "foundation/jira-backlog-01.png",
+      "type": "gallery",
+      "caption": "The Jira backlog for project IJB, with the stories estimated and ordered by the Product Owner.",
+      "alt": "The Jira backlog for project IJB, with the stories estimated and ordered by the Product Owner.",
+      "downloadName": "sprint-0-jira-backlog-1"
+    },
+    {
+      "file": "foundation/jira-backlog-02.png",
+      "type": "gallery",
+      "caption": "The rest of the Jira backlog.",
+      "alt": "The rest of the Jira backlog.",
+      "downloadName": "sprint-0-jira-backlog-2"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

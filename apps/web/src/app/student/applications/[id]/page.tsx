@@ -42,7 +42,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
           </Section>
           <Section title="Status history">
             <div className="p-5" data-testid="status-history">
-              <StatusTimeline history={app.history} />
+              <StatusTimeline history={app.history} viewer="student" />
             </div>
           </Section>
         </div>

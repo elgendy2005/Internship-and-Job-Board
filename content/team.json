@@ -1,0 +1,10 @@
+{
+  "_note": "Initial Scrum roles from the team's README and estimation.md. Record the Sprint 3 PO/SM rotation in the Owner > Team members page once it happens.",
+  "members": [
+    { "slug": "ahmed-elgendy", "name": "Ahmed ElGendy", "order": 1, "roles": [{ "role": "Product Owner", "fromSprint": 0 }] },
+    { "slug": "ahmed-elbarazany", "name": "Ahmed Elbarazany", "order": 2, "roles": [{ "role": "Scrum Master", "fromSprint": 0 }] },
+    { "slug": "abdelaziz-amir", "name": "Abdelaziz Amir", "order": 3, "roles": [{ "role": "Developer", "fromSprint": 0 }] },
+    { "slug": "mohamed-alaa", "name": "Mohamed Alaa", "order": 4, "roles": [{ "role": "Developer", "fromSprint": 0 }] },
+    { "slug": "mohamed-amr", "name": "Mohamed Amr", "order": 5, "roles": [{ "role": "Developer", "fromSprint": 0 }] }
+  ]
+}

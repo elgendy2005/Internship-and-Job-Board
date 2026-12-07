@@ -1,0 +1,64 @@
+{
+  "slug": "application-management",
+  "chapter": 8,
+  "title": "Following every application",
+  "tagline": "“Always know where you stand.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 3,
+  "category": "feature",
+  "workStatus": "completed",
+  "storyIds": [
+    "IJB-22",
+    "IJB-23",
+    "IJB-24",
+    "IJB-25"
+  ],
+  "summary": "Students track every application, and recruiters move applicants through a rule-checked workflow with a full status history.",
+  "problem": "The Sprint 0 My Applications page was a placeholder. Without one shared status, students did not know which companies to follow up with, and recruiters could skip steps.",
+  "implementation": "Students see all their applications with counts per status, a progress stepper and a timeline including any message from the recruiter. Recruiters see only their own company’s applicants, with name, university badge, application date, CV link and status. The detail screen offers only the next legal status, or rejection with an optional reason.",
+  "technical": "The state machine (applied → shortlisted → interview → offer, with rejected from any open state, and offer and rejected final) is a pure function checked on the server. The update is an atomic compare-and-set on the current status, so two recruiters changing the same application at once cannot corrupt it. Each change appends previous status, new status, who changed it, when and an optional note to the history. Student emails are not shown to recruiters.",
+  "collaboration": "IJB-25 was kept as its own story so the key rule could be estimated, test-driven and described in Gherkin on its own. Contributor attribution is pending verification by the Product Owner.",
+  "testing": "Unit tests cover every allowed and disallowed transition. Integration tests cover IDOR attempts (other companies, other students), concurrent updates and final statuses. Gherkin scenarios describe the transitions as an examples table, and the end-to-end journey goes from Applied to Offer and checks that the student sees each step.",
+  "images": [
+    {
+      "file": "applications/before-my-applications-coming-soon.png",
+      "type": "before",
+      "caption": "Sprint 0: My Applications was a placeholder.",
+      "alt": "Sprint 0: My Applications was a placeholder.",
+      "pairId": "tracking",
+      "downloadName": "IJB-22-track-applications-before"
+    },
+    {
+      "file": "applications/after-my-applications.png",
+      "type": "after",
+      "caption": "Every application and its live status in one place.",
+      "alt": "Every application and its live status in one place.",
+      "pairId": "tracking",
+      "downloadName": "IJB-22-track-applications-after"
+    },
+    {
+      "file": "applications/application-status-timeline.png",
+      "type": "gallery",
+      "caption": "The progress stepper and status history, including the recruiter’s message.",
+      "alt": "The progress stepper and status history, including the recruiter’s message.",
+      "downloadName": "IJB-22-status-timeline"
+    },
+    {
+      "file": "applications/recruiter-applicants.png",
+      "type": "gallery",
+      "caption": "Recruiters see only their own company’s applicants, with CV links.",
+      "alt": "Recruiters see only their own company’s applicants, with CV links.",
+      "downloadName": "IJB-23-recruiter-applicants"
+    },
+    {
+      "file": "applications/recruiter-status-workflow.png",
+      "type": "gallery",
+      "caption": "Only the next legal status is offered. Rejection asks for an optional reason.",
+      "alt": "Only the next legal status is offered. Rejection asks for an optional reason.",
+      "downloadName": "IJB-24-status-workflow"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

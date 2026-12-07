@@ -1,0 +1,25 @@
+{
+  "slug": "engineering-quality",
+  "chapter": 9,
+  "title": "Making the system reliable",
+  "tagline": "“Proof, not promises.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 2,
+  "category": "testing",
+  "workStatus": "completed",
+  "storyIds": [
+    "IJB-20",
+    "IJB-21",
+    "IJB-25"
+  ],
+  "summary": "Automated tests at four levels guard the key rule, and a CI workflow runs them on every pull request.",
+  "problem": "The course marks the key rule (TDD), at least five passing Gherkin scenarios, a green CI pipeline and a deployable build. More importantly, the rules have to keep holding as the team keeps changing the code.",
+  "implementation": "Vitest runs unit tests for the pure rules and integration tests for the services against a real MongoDB started in memory. Cucumber runs Gherkin scenarios for the business rules. Playwright drives the full ten-step hiring journey through the browser. A GitHub Actions workflow runs type checks, lint, all test levels and both production builds, and Docker Compose packages the platform, the journey site and MongoDB.",
+  "technical": "Tests use injected clocks for deadlines, isolated databases per test file, and a development-only sign-in so end-to-end tests never touch Google. The E2E server seeds only the trusted authorizations; the test creates the posting, the approval and the application itself.",
+  "collaboration": "The Definition of Done ties these checks to every story: tests written, a scenario for any rule change, lint clean, a reviewed pull request and green CI.",
+  "testing": "TESTING_RESULTS_PLACEHOLDER",
+  "images": [],
+  "links": [],
+  "publish": true
+}

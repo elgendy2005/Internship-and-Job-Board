@@ -1,0 +1,59 @@
+{
+  "slug": "owner-dashboard",
+  "chapter": 3,
+  "title": "Building the control center",
+  "tagline": "“Someone has to hold the keys.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 1,
+  "category": "feature",
+  "workStatus": "completed",
+  "storyIds": [
+    "IJB-5"
+  ],
+  "summary": "A dedicated Owner area for running the platform: live analytics, user management, platform settings and an append-only audit log.",
+  "problem": "Once roles stopped being self-selected, someone trusted had to grant them, and every sensitive change needed a record.",
+  "implementation": "The overview shows users, companies, offices, internships and applications by status, plus 30-day registration and application trends. All of it is computed from MongoDB on each request. The Owner can search users, change a role (pinned to that account), suspend or reactivate accounts, set the student access policy and maintain the university domains.",
+  "technical": "Every Owner action goes through the same service layer and is written to the audit log with actor, action, target, timestamp and metadata. Safeguards stop an Owner from changing their own role or suspending themselves, and the platform always keeps at least one active Owner. Owner mutations are rate limited.",
+  "collaboration": "This area was not in the original 15-story backlog. It became necessary to meet the authorization requirements, and the Product Owner should add it to the backlog. Contributor attribution is pending verification by the Product Owner.",
+  "testing": "Integration tests show that students, recruiters and Career Office admins are refused every Owner operation, that a profile update cannot smuggle in a role, and that audit entries record before and after values.",
+  "images": [
+    {
+      "file": "owner-dashboard/overview.png",
+      "type": "after",
+      "caption": "The Owner overview: live counts, approval states, trends and recent activity.",
+      "alt": "The Owner overview: live counts, approval states, trends and recent activity.",
+      "downloadName": "owner-overview"
+    },
+    {
+      "file": "owner-dashboard/user-management.png",
+      "type": "gallery",
+      "caption": "User management with search and role and status filters.",
+      "alt": "User management with search and role and status filters.",
+      "downloadName": "owner-user-management"
+    },
+    {
+      "file": "owner-dashboard/user-detail-role-control.png",
+      "type": "gallery",
+      "caption": "A user profile: role source, verification and activity, with controls to change the role or suspend the account.",
+      "alt": "A user profile: role source, verification and activity, with controls to change the role or suspend the account.",
+      "downloadName": "owner-user-detail"
+    },
+    {
+      "file": "owner-dashboard/audit-log.png",
+      "type": "gallery",
+      "caption": "The audit log records who did what, to what and when.",
+      "alt": "The audit log records who did what, to what and when.",
+      "downloadName": "owner-audit-log"
+    },
+    {
+      "file": "owner-dashboard/platform-settings.png",
+      "type": "gallery",
+      "caption": "Platform settings: the student access policy and the university domains (the badge only).",
+      "alt": "Platform settings: the student access policy and the university domains (the badge only).",
+      "downloadName": "owner-settings"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

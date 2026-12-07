@@ -47,6 +47,7 @@ const config: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   outputFileTracingRoot: repoRoot,
   poweredByHeader: false,
+  devIndicators: false,
   transpilePackages: ['@ijb/core', '@ijb/db', '@ijb/services', '@ijb/storage'],
   serverExternalPackages: ['mongoose', 'mongodb', 'sharp'],
   images: {

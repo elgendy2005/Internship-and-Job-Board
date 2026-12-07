@@ -1,0 +1,69 @@
+{
+  "slug": "review-and-approval",
+  "chapter": 6,
+  "title": "Introducing institutional oversight",
+  "tagline": "“Nothing reaches students unchecked.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 1,
+  "category": "feature",
+  "workStatus": "completed",
+  "storyIds": [
+    "IJB-11",
+    "IJB-15"
+  ],
+  "summary": "Career Office administrators review pending postings oldest first, then approve them or reject them with a reason the recruiter can act on.",
+  "problem": "The Sprint 0 Career Office page was a placeholder. Without review, anyone with access could publish anything to students.",
+  "implementation": "Each administrator sees only their own office’s queue, opens the full posting, and approves or rejects it. A rejection needs a reason of at least 10 characters, and the recruiter sees it on the posting. Approved postings appear to students immediately. Review history lists past decisions. The Owner can review any office’s queue.",
+  "technical": "The decision is one atomic update conditioned on status = PENDING and the reviewer’s office, so a posting can never be decided twice even if two reviewers click at the same moment. Each decision is added to the posting’s review history with the reviewer, role and time, and written to the audit log.",
+  "collaboration": "Contributor attribution is pending verification by the Product Owner.",
+  "testing": "Tests cover oldest-first ordering, office scoping (another office’s posting returns “not found”), a missing reason, concurrent double decisions (exactly one wins), and visibility to students before and after approval.",
+  "images": [
+    {
+      "file": "approvals/before-career-office-coming-soon.png",
+      "type": "before",
+      "caption": "Sprint 0: the Career Office page was a placeholder.",
+      "alt": "Sprint 0: the Career Office page was a placeholder.",
+      "pairId": "office",
+      "downloadName": "IJB-15-internship-approval-before"
+    },
+    {
+      "file": "approvals/after-career-office-dashboard.png",
+      "type": "after",
+      "caption": "The Career Office dashboard with its pending queue and decision counts.",
+      "alt": "The Career Office dashboard with its pending queue and decision counts.",
+      "pairId": "office",
+      "downloadName": "IJB-15-internship-approval-after"
+    },
+    {
+      "file": "approvals/review-decision-panel.png",
+      "type": "gallery",
+      "caption": "Reviewing a posting: the full details next to the Approve and Reject controls.",
+      "alt": "Reviewing a posting: the full details next to the Approve and Reject controls.",
+      "downloadName": "IJB-11-review-panel"
+    },
+    {
+      "file": "approvals/pending-review-queue.png",
+      "type": "gallery",
+      "caption": "The pending queue, oldest first.",
+      "alt": "The pending queue, oldest first.",
+      "downloadName": "IJB-11-pending-queue"
+    },
+    {
+      "file": "approvals/rejection-reason-for-recruiter.png",
+      "type": "gallery",
+      "caption": "What the recruiter sees after a rejection: the reason and how to resubmit.",
+      "alt": "What the recruiter sees after a rejection: the reason and how to resubmit.",
+      "downloadName": "IJB-15-rejection-reason"
+    },
+    {
+      "file": "approvals/review-history.png",
+      "type": "gallery",
+      "caption": "Review history of past decisions.",
+      "alt": "Review history of past decisions.",
+      "downloadName": "IJB-15-review-history"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

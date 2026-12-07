@@ -1,0 +1,38 @@
+{
+  "slug": "project-foundation",
+  "chapter": 1,
+  "title": "From a walking skeleton to a real foundation",
+  "tagline": "“Laying the groundwork.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 1,
+  "category": "architecture",
+  "workStatus": "completed",
+  "storyIds": [],
+  "summary": "Sprint 0 ended with a walking skeleton (React, Express, SQLite and a health check) whose pages said “Coming soon”. The rebuild replaced it with a typed monorepo designed around the business rules and their tests.",
+  "problem": "The skeleton proved that the toolchain worked end to end, but it had no data model, no authentication and no business logic. Every feature page was a placeholder.",
+  "implementation": "A new npm-workspaces monorepo holds two Next.js applications, the platform and this Development Journey site, plus shared packages: core for the domain rules and validation, db for the MongoDB models, services for authorization and business logic, and storage for screenshot files.",
+  "technical": "Business rules live in pure TypeScript (packages/core) with no framework code, so they can be tested in milliseconds. Every use case lives in packages/services and starts with an authorization check, and the UI only calls these services through Server Actions. MongoDB was chosen for flexible documents such as review and status histories; Mongoose schemas add validation and the indexes the rules depend on. Zod schemas are shared by the browser forms and the server, but the server is always the authority.",
+  "collaboration": "The structure gives each developer clear seams to work in parallel (rules, services, UI pages) without editing the same files. Contributor attribution is pending verification by the Product Owner.",
+  "testing": "The domain rules started with unit tests: 87 tests for the state machine, deadline/timezone rules, URL safety, validation, permissions and identity handling, run with Vitest.",
+  "images": [
+    {
+      "file": "foundation/before-walking-skeleton-home.png",
+      "type": "before",
+      "caption": "Sprint 0 walking skeleton: React → Express → SQLite, with a health check (“API: ok”) and placeholder navigation.",
+      "alt": "Sprint 0 walking skeleton: React → Express → SQLite, with a health check (“API: ok”) and placeholder navigation.",
+      "pairId": "foundation",
+      "downloadName": "foundation-before"
+    },
+    {
+      "file": "foundation/after-landing.png",
+      "type": "after",
+      "caption": "The new public home page: approved internships, live counts from the database, and the rules the platform enforces.",
+      "alt": "The new public home page: approved internships, live counts from the database, and the rules the platform enforces.",
+      "pairId": "foundation",
+      "downloadName": "foundation-after"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

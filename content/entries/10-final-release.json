@@ -1,0 +1,43 @@
+{
+  "slug": "final-release",
+  "chapter": 10,
+  "title": "From individual features to one complete product",
+  "tagline": "“One platform, every role.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 4,
+  "category": "release",
+  "workStatus": "in_progress",
+  "storyIds": [],
+  "summary": "All 15 user stories are implemented and tested. Release v1.0 is tagged after the Product Owner accepts the stories in the sprint review and user feedback is applied.",
+  "problem": "Individual features only matter if the whole journey works for every role, on every screen size.",
+  "implementation": "The platform covers the public site, the four role areas and this Development Journey. Layouts adapt from phones to wide desktops, use only logical (start/end) spacing so an Arabic right-to-left version can be added, and include loading, empty and error states throughout.",
+  "technical": "Next.js App Router with server components and Server Actions, Auth.js with Google, MongoDB through Mongoose, Tailwind CSS with shadcn-style components, and Docker images built from Next.js standalone output.",
+  "collaboration": "Still to do as a team: the Sprint 3 user-feedback round (feedback.md), the PO/SM rotation, the sprint review where the PO accepts each story, the final retrospective and the v1.0 tag. This entry stays “in progress” until those are recorded.",
+  "testing": "See the engineering quality chapter for the results of the latest full test run.",
+  "images": [
+    {
+      "file": "releases/final-owner-overview.png",
+      "type": "final",
+      "caption": "The Owner overview with live platform data.",
+      "alt": "The Owner overview with live platform data.",
+      "downloadName": "release-owner-overview"
+    },
+    {
+      "file": "releases/mobile-browse.png",
+      "type": "gallery",
+      "caption": "Browsing internships on a phone.",
+      "alt": "Browsing internships on a phone.",
+      "downloadName": "release-mobile-browse"
+    },
+    {
+      "file": "releases/mobile-my-applications.png",
+      "type": "gallery",
+      "caption": "A student following their applications on a phone.",
+      "alt": "A student following their applications on a phone.",
+      "downloadName": "release-mobile-applications"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

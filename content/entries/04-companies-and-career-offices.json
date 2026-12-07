@@ -1,0 +1,60 @@
+{
+  "slug": "companies-and-career-offices",
+  "chapter": 4,
+  "title": "Connecting companies and Career Offices",
+  "tagline": "“Trust is granted, not claimed.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 1,
+  "category": "feature",
+  "workStatus": "completed",
+  "storyIds": [
+    "IJB-6",
+    "IJB-15"
+  ],
+  "summary": "The Owner registers companies and Career Offices and authorizes the exact email addresses of their recruiters and administrators.",
+  "problem": "Recruiters must only act for their own company, and Career Office admins must only review postings sent to their office.",
+  "implementation": "Companies carry their profile, logo, website, industry and contact details, plus a list of authorized recruiter emails. Offices carry their university, contact and administrator emails. When an authorized person signs in with that verified Google address they receive the role and are linked to that organization. Removing the email takes the role away immediately.",
+  "technical": "A unique multikey index guarantees that each email belongs to one company, and the service also stops an email from being both a recruiter and an office admin. Suspending a company signs its recruiters out and hides its postings from students. Every recruiter and reviewer query is scoped by the organization id taken from the server-side session, never from the browser.",
+  "collaboration": "Contributor attribution is pending verification by the Product Owner.",
+  "testing": "Integration tests cover duplicate authorization conflicts, immediate grant and revocation for already-registered users, suspended companies, and the rule that only verified emails can receive the role.",
+  "images": [
+    {
+      "file": "companies/company-management.png",
+      "type": "after",
+      "caption": "The companies table with authorized email, recruiter and posting counts.",
+      "alt": "The companies table with authorized email, recruiter and posting counts.",
+      "downloadName": "companies-management"
+    },
+    {
+      "file": "companies/authorized-recruiter-emails.png",
+      "type": "gallery",
+      "caption": "A company page: authorized recruiter emails, company details, recruiters and postings.",
+      "alt": "A company page: authorized recruiter emails, company details, recruiters and postings.",
+      "downloadName": "company-authorized-emails"
+    },
+    {
+      "file": "career-offices/career-office-management.png",
+      "type": "gallery",
+      "caption": "Career offices with their administrators and pending queues.",
+      "alt": "Career offices with their administrators and pending queues.",
+      "downloadName": "career-offices"
+    },
+    {
+      "file": "career-offices/office-administrators.png",
+      "type": "gallery",
+      "caption": "Assigning administrators to a Career Office.",
+      "alt": "Assigning administrators to a Career Office.",
+      "downloadName": "career-office-admins"
+    },
+    {
+      "file": "companies/recruiter-dashboard.png",
+      "type": "gallery",
+      "caption": "What an authorized recruiter sees after signing in.",
+      "alt": "What an authorized recruiter sees after signing in.",
+      "downloadName": "recruiter-dashboard"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

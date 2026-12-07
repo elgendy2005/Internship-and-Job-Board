@@ -1,0 +1,66 @@
+{
+  "slug": "discover-and-apply",
+  "chapter": 7,
+  "title": "Connecting students with opportunities",
+  "tagline": "“Find it, read it, apply once.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 2,
+  "category": "feature",
+  "workStatus": "completed",
+  "storyIds": [
+    "IJB-8",
+    "IJB-9",
+    "IJB-10",
+    "IJB-19",
+    "IJB-20",
+    "IJB-21"
+  ],
+  "summary": "Students browse approved internships, search and filter them, read the full details and apply once with a CV link before the deadline.",
+  "problem": "The Sprint 0 Internships page was a placeholder. The key rule (one application per posting, nothing after the deadline) had to hold even when students double-click, refresh or send requests directly.",
+  "implementation": "The listing shows only approved postings from active companies. Students can search by keyword and filter by company, location, type, arrangement and skills, sort the results and page through them. Past-deadline postings show as Closed. The details page shows everything a student needs. The apply panel takes a CV link and remembers it for next time. After applying, the page shows the current status.",
+  "technical": "Keyword search uses a weighted MongoDB text index, and user input is escaped before any regex. CV links must be https and must not contain credentials or point to localhost or private network addresses. Duplicates are blocked by a unique compound index on (studentId, internshipId); the duplicate-key error becomes “You have already applied to this internship.” The deadline is checked on the server against the end of the deadline day in the platform timezone, so applications are accepted until 23:59:59 local time.",
+  "collaboration": "IJB-9 was planned as post-MVP for Sprint 4 and was delivered with the discovery pages. Contributor attribution is pending verification by the Product Owner.",
+  "testing": "Integration tests fire five concurrent duplicate submissions (exactly one succeeds), check the last second before the deadline and the first millisecond after it, and cover pending, rejected and suspended-company postings, unsafe links, and hostile search input. The end-to-end test also submits from a second browser tab and sees the duplicate refused.",
+  "images": [
+    {
+      "file": "discover-apply/before-internships-coming-soon.png",
+      "type": "before",
+      "caption": "Sprint 0: the Internships page was a placeholder.",
+      "alt": "Sprint 0: the Internships page was a placeholder.",
+      "pairId": "browse",
+      "downloadName": "IJB-8-browse-before"
+    },
+    {
+      "file": "discover-apply/after-browse-internships.png",
+      "type": "after",
+      "caption": "Approved internships with search, filters and closing dates.",
+      "alt": "Approved internships with search, filters and closing dates.",
+      "pairId": "browse",
+      "downloadName": "IJB-8-browse-after"
+    },
+    {
+      "file": "discover-apply/after-internship-details-apply.png",
+      "type": "gallery",
+      "caption": "Internship details with the CV-link application panel.",
+      "alt": "Internship details with the CV-link application panel.",
+      "downloadName": "IJB-19-apply-with-cv-link"
+    },
+    {
+      "file": "discover-apply/duplicate-application-protection.png",
+      "type": "gallery",
+      "caption": "After applying, the page shows the current status instead of a second application form.",
+      "alt": "After applying, the page shows the current status instead of a second application form.",
+      "downloadName": "IJB-20-duplicate-protection"
+    },
+    {
+      "file": "discover-apply/search-and-filters.png",
+      "type": "gallery",
+      "caption": "Searching for “python” sorted by closing date: only open, approved postings.",
+      "alt": "Searching for “python” sorted by closing date: only open, approved postings.",
+      "downloadName": "IJB-9-search-and-filter"
+    }
+  ],
+  "links": [],
+  "publish": true
+}

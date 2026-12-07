@@ -1,0 +1,55 @@
+{
+  "slug": "internship-creation",
+  "chapter": 5,
+  "title": "Making opportunities available",
+  "tagline": "“A posting worth reviewing.”",
+  "date": "2026-12-07",
+  "dateIsVerified": true,
+  "sprint": 1,
+  "category": "feature",
+  "workStatus": "completed",
+  "storyIds": [
+    "IJB-6",
+    "IJB-7"
+  ],
+  "summary": "Recruiters create complete internship postings with requirements and a deadline. Every posting starts as Pending.",
+  "problem": "In Sprint 0 the Recruiter page said “Coming soon”. The Career Office needed complete, valid postings to review, with a deadline that made sense.",
+  "implementation": "The form covers title, description, location, work arrangement, internship type, skills, qualifications, other requirements, duration, positions, the application deadline, the Career Office that should review it, optional pay and optional external links. Recruiters see every posting with its approval status, applicant count and any rejection reason. They can edit a posting or close it early.",
+  "technical": "One Zod schema validates the form in the browser and again on the server. The deadline must be a real date after today in the platform timezone (Africa/Cairo), and the end of that day is stored as an exact instant. The status is always set to PENDING on the server, whatever the request contains. Editing an approved or rejected posting sends it back for review and keeps its history.",
+  "collaboration": "Contributor attribution is pending verification by the Product Owner.",
+  "testing": "Tests cover missing fields, a deadline of today or in the past, unsafe links, an attempt to submit a pre-approved status, and recruiters trying to read or edit another company’s posting (it returns “not found”).",
+  "images": [
+    {
+      "file": "internships/before-recruiter-coming-soon.png",
+      "type": "before",
+      "caption": "Sprint 0: the Recruiter page was a placeholder.",
+      "alt": "Sprint 0: the Recruiter page was a placeholder.",
+      "pairId": "recruiter",
+      "downloadName": "IJB-6-create-internship-before"
+    },
+    {
+      "file": "internships/after-create-internship-form.png",
+      "type": "after",
+      "caption": "The create-internship form, validated in the browser and again on the server.",
+      "alt": "The create-internship form, validated in the browser and again on the server.",
+      "pairId": "recruiter",
+      "downloadName": "IJB-6-create-internship-after"
+    },
+    {
+      "file": "internships/internship-management-table.png",
+      "type": "gallery",
+      "caption": "Recruiters track approval status, deadlines and applicants for each posting.",
+      "alt": "Recruiters track approval status, deadlines and applicants for each posting.",
+      "downloadName": "IJB-6-internship-table"
+    },
+    {
+      "file": "internships/internship-detail-review-history.png",
+      "type": "gallery",
+      "caption": "A posting with its full review history.",
+      "alt": "A posting with its full review history.",
+      "downloadName": "IJB-7-internship-detail"
+    }
+  ],
+  "links": [],
+  "publish": true
+}
