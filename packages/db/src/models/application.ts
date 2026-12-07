@@ -1,5 +1,7 @@
 import { APPLICATION_STATUSES } from '@ijb/core';
-import { model, models, Schema, type InferSchemaType, type Model, type Types } from 'mongoose';
+import mongoose, { type InferSchemaType, type Model, type Types } from 'mongoose';
+
+const { Schema } = mongoose;
 
 const statusChangeSchema = new Schema(
   {
@@ -40,4 +42,4 @@ export type ApplicationDoc = InferSchemaType<typeof applicationSchema> & {
   updatedAt: Date;
 };
 export const Application: Model<ApplicationDoc> =
-  (models.Application as Model<ApplicationDoc>) ?? model<ApplicationDoc>('Application', applicationSchema);
+  (mongoose.models.Application as Model<ApplicationDoc>) ?? mongoose.model<ApplicationDoc>('Application', applicationSchema);

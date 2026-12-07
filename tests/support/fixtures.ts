@@ -1,4 +1,4 @@
-import type { Role } from '@ijb/core';
+import type { InternshipType, Role } from '@ijb/core';
 import { CareerOffice, Company, Internship, User } from '@ijb/db';
 import { endOfDayInZone } from '@ijb/core';
 import { makeContext, type Actor, type ServiceContext } from '@ijb/services';
@@ -91,7 +91,7 @@ export async function insertInternship(opts: {
   title?: string;
   skills?: string[];
   location?: string;
-  type?: string;
+  type?: InternshipType;
 }) {
   const deadlineDate = opts.deadlineDate ?? '2027-01-31';
   return Internship.create({

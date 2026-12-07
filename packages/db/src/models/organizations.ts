@@ -1,5 +1,7 @@
 import { ORG_STATUSES } from '@ijb/core';
-import { model, models, Schema, type InferSchemaType, type Model, type Types } from 'mongoose';
+import mongoose, { type InferSchemaType, type Model, type Types } from 'mongoose';
+
+const { Schema } = mongoose;
 
 const authorizedEmailSchema = new Schema(
   {
@@ -54,6 +56,6 @@ export type CareerOfficeDoc = InferSchemaType<typeof careerOfficeSchema> & {
 };
 
 export const Company: Model<CompanyDoc> =
-  (models.Company as Model<CompanyDoc>) ?? model<CompanyDoc>('Company', companySchema);
+  (mongoose.models.Company as Model<CompanyDoc>) ?? mongoose.model<CompanyDoc>('Company', companySchema);
 export const CareerOffice: Model<CareerOfficeDoc> =
-  (models.CareerOffice as Model<CareerOfficeDoc>) ?? model<CareerOfficeDoc>('CareerOffice', careerOfficeSchema);
+  (mongoose.models.CareerOffice as Model<CareerOfficeDoc>) ?? mongoose.model<CareerOfficeDoc>('CareerOffice', careerOfficeSchema);

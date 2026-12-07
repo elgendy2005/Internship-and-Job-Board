@@ -27,7 +27,8 @@
     "bootstrap:owner": "tsx --env-file-if-exists=.env scripts/bootstrap-owner.ts",
     "seed:demo": "tsx --env-file-if-exists=.env scripts/seed-demo.ts",
     "changelog:import": "tsx --env-file-if-exists=.env scripts/import-changelog.ts",
-    "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts"
+    "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts",
+    "db:local": "tsx scripts/dev-db.ts"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",

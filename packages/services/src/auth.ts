@@ -122,7 +122,7 @@ export async function signInWithIdentity(
       user = await User.create({
         email,
         emailVerified,
-        name: identity.name,
+        name: identity.name || email.split('@')[0]!,
         image: identity.image,
         role: decision.role,
         roleSource: decision.roleSource,

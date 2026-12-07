@@ -1,0 +1,60 @@
+{
+  "brand": { "name": "Internship & Job Board", "short": "IJB" },
+  "nav": {
+    "browse": "Browse internships",
+    "dashboard": "Dashboard",
+    "applications": "My applications",
+    "profile": "Profile",
+    "company": "Company",
+    "internships": "Internships",
+    "newInternship": "New internship",
+    "applicants": "Applicants",
+    "pending": "Pending review",
+    "history": "Review history",
+    "overview": "Overview",
+    "users": "Users",
+    "companies": "Companies",
+    "careerOffices": "Career offices",
+    "allInternships": "Internships",
+    "allApplications": "Applications",
+    "audit": "Audit log",
+    "settings": "Settings",
+    "changelog": "Changelog",
+    "team": "Team",
+    "journey": "Development journey",
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "title": "Sign in to continue",
+    "subtitle": "Use your Google account. Your role is assigned by the platform. You never choose it yourself.",
+    "google": "Continue with Google",
+    "testLogin": "Test sign-in (development only)",
+    "notConfigured": "Google sign-in is not configured on this server yet.",
+    "errors": {
+      "ACCOUNT_EXISTS": "This email is already linked to a different sign-in. Use the account you signed up with, or contact the platform owner.",
+      "SUSPENDED": "Your account is suspended. Contact the platform owner.",
+      "NOT_ALLOWED": "Sign-in with this email is not allowed by the platform's access policy.",
+      "InvalidToken": "Google returned an invalid sign-in response. Please try again.",
+      "RateLimited": "Too many sign-in attempts. Please wait a few minutes.",
+      "AccessDenied": "Access was denied.",
+      "OAuthCallbackError": "Sign-in was cancelled or failed. Please try again.",
+      "Configuration": "Sign-in is misconfigured on the server.",
+      "CredentialsSignin": "Test sign-in rejected. Use an @ijb.test address.",
+      "default": "Sign-in failed. Please try again."
+    }
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "loading": "Loading…",
+    "back": "Back",
+    "previous": "Previous",
+    "next": "Next",
+    "search": "Search",
+    "clear": "Clear",
+    "noResults": "Nothing here yet",
+    "skipToContent": "Skip to content"
+  }
+}

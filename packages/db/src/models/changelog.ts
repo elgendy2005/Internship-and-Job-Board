@@ -1,5 +1,7 @@
 import { CHANGELOG_CATEGORIES, IMAGE_TYPES, PUBLISH_STATES, WORK_STATUSES } from '@ijb/core';
-import { model, models, Schema, type InferSchemaType, type Model, type Types } from 'mongoose';
+import mongoose, { type InferSchemaType, type Model, type Types } from 'mongoose';
+
+const { Schema } = mongoose;
 
 const imageSchema = new Schema({
   /** Storage key (path inside the storage adapter). The binary is never stored in MongoDB. */
@@ -98,7 +100,7 @@ export type ChangelogImageDoc = InferSchemaType<typeof imageSchema> & { _id: Typ
 export type TeamMemberDoc = InferSchemaType<typeof teamMemberSchema> & { _id: Types.ObjectId };
 
 export const ChangelogEntry: Model<ChangelogEntryDoc> =
-  (models.ChangelogEntry as Model<ChangelogEntryDoc>) ??
-  model<ChangelogEntryDoc>('ChangelogEntry', changelogEntrySchema);
+  (mongoose.models.ChangelogEntry as Model<ChangelogEntryDoc>) ??
+  mongoose.model<ChangelogEntryDoc>('ChangelogEntry', changelogEntrySchema);
 export const TeamMember: Model<TeamMemberDoc> =
-  (models.TeamMember as Model<TeamMemberDoc>) ?? model<TeamMemberDoc>('TeamMember', teamMemberSchema);
+  (mongoose.models.TeamMember as Model<TeamMemberDoc>) ?? mongoose.model<TeamMemberDoc>('TeamMember', teamMemberSchema);

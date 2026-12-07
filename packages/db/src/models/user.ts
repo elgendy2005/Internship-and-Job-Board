@@ -1,5 +1,7 @@
 import { ROLE_SOURCES, ROLES, USER_STATUSES } from '@ijb/core';
-import { model, models, Schema, type InferSchemaType, type Model, type Types } from 'mongoose';
+import mongoose, { type InferSchemaType, type Model, type Types } from 'mongoose';
+
+const { Schema } = mongoose;
 
 const userSchema = new Schema(
   {
@@ -40,4 +42,4 @@ userSchema.pre('validate', function () {
 });
 
 export type UserDoc = InferSchemaType<typeof userSchema> & { _id: Types.ObjectId; createdAt: Date; updatedAt: Date };
-export const User: Model<UserDoc> = (models.User as Model<UserDoc>) ?? model<UserDoc>('User', userSchema);
+export const User: Model<UserDoc> = (mongoose.models.User as Model<UserDoc>) ?? mongoose.model<UserDoc>('User', userSchema);

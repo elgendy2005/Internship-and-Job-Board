@@ -1,5 +1,7 @@
 import { AUDIT_ACTIONS } from '@ijb/core';
-import { model, models, Schema, type InferSchemaType, type Model, type Types } from 'mongoose';
+import mongoose, { type InferSchemaType, type Model, type Types } from 'mongoose';
+
+const { Schema } = mongoose;
 
 const auditLogSchema = new Schema(
   {
@@ -22,4 +24,4 @@ auditLogSchema.index({ targetType: 1, targetId: 1, at: -1 });
 
 export type AuditLogDoc = InferSchemaType<typeof auditLogSchema> & { _id: Types.ObjectId };
 export const AuditLog: Model<AuditLogDoc> =
-  (models.AuditLog as Model<AuditLogDoc>) ?? model<AuditLogDoc>('AuditLog', auditLogSchema);
+  (mongoose.models.AuditLog as Model<AuditLogDoc>) ?? mongoose.model<AuditLogDoc>('AuditLog', auditLogSchema);

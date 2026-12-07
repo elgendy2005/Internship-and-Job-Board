@@ -1,5 +1,7 @@
 import { COMPENSATION_PERIODS, INTERNSHIP_STATUSES, INTERNSHIP_TYPES, WORK_ARRANGEMENTS } from '@ijb/core';
-import { model, models, Schema, type InferSchemaType, type Model, type Types } from 'mongoose';
+import mongoose, { type InferSchemaType, type Model, type Types } from 'mongoose';
+
+const { Schema } = mongoose;
 
 const reviewEventSchema = new Schema(
   {
@@ -81,4 +83,4 @@ export type InternshipDoc = InferSchemaType<typeof internshipSchema> & {
   updatedAt: Date;
 };
 export const Internship: Model<InternshipDoc> =
-  (models.Internship as Model<InternshipDoc>) ?? model<InternshipDoc>('Internship', internshipSchema);
+  (mongoose.models.Internship as Model<InternshipDoc>) ?? mongoose.model<InternshipDoc>('Internship', internshipSchema);

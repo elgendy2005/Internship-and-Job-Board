@@ -1,4 +1,6 @@
-import { model, models, Schema, type InferSchemaType, type Model, type Types } from 'mongoose';
+import mongoose, { type InferSchemaType, type Model, type Types } from 'mongoose';
+
+const { Schema } = mongoose;
 
 /**
  * Links an external identity (provider + immutable subject id) to a User.
@@ -20,4 +22,4 @@ accountSchema.index({ userId: 1 });
 
 export type AccountDoc = InferSchemaType<typeof accountSchema> & { _id: Types.ObjectId };
 export const Account: Model<AccountDoc> =
-  (models.Account as Model<AccountDoc>) ?? model<AccountDoc>('Account', accountSchema);
+  (mongoose.models.Account as Model<AccountDoc>) ?? mongoose.model<AccountDoc>('Account', accountSchema);

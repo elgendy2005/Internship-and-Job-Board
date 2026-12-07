@@ -1,5 +1,7 @@
 import { STUDENT_ACCESS_POLICIES } from '@ijb/core';
-import { model, models, Schema, type InferSchemaType, type Model, type Types } from 'mongoose';
+import mongoose, { type InferSchemaType, type Model, type Types } from 'mongoose';
+
+const { Schema } = mongoose;
 
 const settingsSchema = new Schema(
   {
@@ -29,8 +31,8 @@ rateLimitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type SettingsDoc = InferSchemaType<typeof settingsSchema> & { _id: Types.ObjectId };
 export const PlatformSettings: Model<SettingsDoc> =
-  (models.PlatformSettings as Model<SettingsDoc>) ?? model<SettingsDoc>('PlatformSettings', settingsSchema);
+  (mongoose.models.PlatformSettings as Model<SettingsDoc>) ?? mongoose.model<SettingsDoc>('PlatformSettings', settingsSchema);
 
 export type RateLimitDoc = InferSchemaType<typeof rateLimitSchema>;
 export const RateLimit: Model<RateLimitDoc> =
-  (models.RateLimit as Model<RateLimitDoc>) ?? model<RateLimitDoc>('RateLimit', rateLimitSchema);
+  (mongoose.models.RateLimit as Model<RateLimitDoc>) ?? mongoose.model<RateLimitDoc>('RateLimit', rateLimitSchema);

@@ -25,3 +25,7 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.log
+.data/
+.next-e2e/
+test-results/
+playwright-report/
