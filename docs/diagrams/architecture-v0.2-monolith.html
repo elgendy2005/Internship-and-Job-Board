@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Architecture v0.2.0 (monolith)</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{width:1600px;height:900px;background:#0d0c0b;color:#ede8df;font-family:"Segoe UI",system-ui,sans-serif;padding:56px 64px;position:relative;overflow:hidden}
+  body:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 0);background-size:24px 24px}
+  .k{font:600 13px/1 ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:#e0a45a}
+  h1{font:600 44px/1.1 Georgia,serif;margin-top:12px}
+  p.lead{color:#a9a196;font-size:18px;margin-top:10px;max-width:1100px}
+  .row{position:relative;display:flex;gap:28px;margin-top:44px;align-items:stretch}
+  .box{border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.035);padding:22px 24px}
+  .box h3{font-size:20px;font-weight:600}
+  .box small{display:block;color:#8f877c;font:500 12px/1.4 ui-monospace,Consolas,monospace;margin-top:4px}
+  .layer{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:15px;border:1px dashed rgba(255,255,255,.16);color:#d6cfc4}
+  .layer.hot{border:1px solid rgba(224,164,90,.55);background:rgba(224,164,90,.10);color:#f3d3a8}
+  .col{display:flex;flex-direction:column;justify-content:center}
+  .arrow{color:#6f685f;font-size:34px;align-self:center}
+  .db{border-color:rgba(120,200,160,.4);background:rgba(120,200,160,.06)}
+  .note{margin-top:34px;display:flex;gap:18px}
+  .note div{flex:1;border-left:3px solid #e0a45a;padding:6px 14px;color:#bdb5aa;font-size:15px}
+</style></head><body>
+<div class="k">v0.2.0 · tag v0.2.0-monolith · before</div>
+<h1>One Next.js app did everything</h1>
+<p class="lead">Pages, sign-in, business rules and database access all lived inside the same Next.js process. The changelog site also opened its own database connection.</p>
+<div class="row">
+  <div class="box col" style="width:220px"><h3>Browser</h3><small>student · recruiter · career office · owner</small></div>
+  <div class="arrow">→</div>
+  <div class="box" style="flex:1">
+    <h3>apps/web · Next.js 16</h3><small>port 3000 · one deployable</small>
+    <div class="layer">Pages &amp; React components (App Router)</div>
+    <div class="layer hot">Server Actions + Route Handlers (the "API" lived here)</div>
+    <div class="layer hot">Auth.js session + Google OAuth callback</div>
+    <div class="layer hot">@ijb/services · business rules, authorization, audit</div>
+    <div class="layer hot">@ijb/db · Mongoose models · @ijb/storage · sharp uploads</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="box db col" style="width:230px"><h3>MongoDB</h3><small>Atlas / local</small></div>
+</div>
+<div class="row" style="margin-top:22px">
+  <div class="box col" style="width:220px"><h3>Visitors</h3><small>Development Journey</small></div>
+  <div class="arrow">→</div>
+  <div class="box" style="flex:1"><h3>apps/changelog · Next.js 16</h3><small>port 3001</small>
+    <div class="layer hot">Pages + ZIP downloads + media routes, each connecting to MongoDB directly</div></div>
+  <div class="arrow">→</div>
+  <div class="box db col" style="width:230px"><h3>same database</h3><small>direct connection</small></div>
+</div>
+<div class="note">
+  <div>No HTTP API: other clients (mobile app, scripts, another frontend) could not reuse the rules.</div>
+  <div>The UI could not be deployed or scaled separately from the database code.</div>
+  <div>Database credentials had to be present in every frontend process.</div>
+</div>
+</body></html>
