@@ -16,6 +16,8 @@ import { cn } from '@/lib/utils';
 /** A small TanStack Table wrapper: client-side sorting of the current (server-paginated) page. */
 export function DataTable<T>({ columns, data, testId, empty = 'No rows.' }: { columns: ColumnDef<T, unknown>[]; data: T[]; testId?: string; empty?: string }) {
   const [sorting, setSorting] = useState<SortingState>([]);
+  // TanStack Table is not React-Compiler-compatible; the compiler is not enabled in this app.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,

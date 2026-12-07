@@ -12,7 +12,7 @@ import {
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input, Label, NativeSelect, Textarea } from '@/components/ui/input';
@@ -91,7 +91,7 @@ export function InternshipForm({
   const form = useForm<InternshipFormDefaults>({ defaultValues: defaults });
   const links = useFieldArray({ control: form.control, name: 'links' });
   const { errors, isSubmitting } = form.formState;
-  const hasCompensation = form.watch('hasCompensation');
+  const hasCompensation = useWatch({ control: form.control, name: 'hasCompensation' });
   const minDate = (() => {
     const today = todayInZone(new Date(), timeZone);
     const d = new Date(`${today}T00:00:00Z`);

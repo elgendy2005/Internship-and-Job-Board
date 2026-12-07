@@ -30,8 +30,22 @@ const schema = z
     }
   });
 
+/** `next build` imports server modules to analyse routes; real secrets are only required at runtime. */
+const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+
 function load() {
-  const parsed = schema.safeParse(process.env);
+  const source: Record<string, string | undefined> = { ...process.env };
+  if (isBuildPhase) {
+    const placeholders: Record<string, string> = {
+      MONGODB_URI: 'mongodb://build-placeholder:27017',
+      AUTH_SECRET: 'build-phase-placeholder-secret-not-used-at-runtime',
+      AUTH_GOOGLE_ID: 'build-placeholder',
+      AUTH_GOOGLE_SECRET: 'build-placeholder',
+    };
+    for (const [k, v] of Object.entries(placeholders)) if (!source[k]) source[k] = v;
+    source.ENABLE_TEST_AUTH = 'false';
+  }
+  const parsed = schema.safeParse(source);
   if (!parsed.success) {
     const problems = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid environment configuration:\n${problems}\nSee .env.example.`);

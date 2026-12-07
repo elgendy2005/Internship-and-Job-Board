@@ -9,12 +9,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
   if (!actor || actor.role !== 'OWNER') return new Response('Not found', { status: 404 });
   const { key } = await params;
   const path = key.join('/');
-  let body: Buffer | null = null;
-  try {
-    body = await getStorage().get(path);
-  } catch {
-    return new Response('Not found', { status: 404 });
-  }
+  const body = await getStorage()
+    .get(path)
+    .catch(() => null);
   if (!body) return new Response('Not found', { status: 404 });
   const ext = path.split('.').pop()?.toLowerCase() ?? '';
   return new Response(new Uint8Array(body), {

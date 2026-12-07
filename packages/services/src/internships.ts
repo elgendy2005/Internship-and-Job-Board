@@ -1,5 +1,6 @@
 import {
   conflict,
+  daysUntilDeadline,
   endOfDayInZone,
   escapeRegExp,
   forbidden,
@@ -53,6 +54,8 @@ export interface InternshipView {
   /** Approved, open, and before the deadline at the time of the request. */
   acceptingApplications: boolean;
   deadlinePassed: boolean;
+  /** Whole days until the deadline day ends (0 on the last day, -1 once passed), at request time. */
+  daysLeft: number;
   applicationCount: number;
   createdAt: string;
   updatedAt: string;
@@ -98,6 +101,7 @@ function view(doc: Populated, now: Date, withHistory = false): InternshipView {
     isOpen: doc.isOpen,
     acceptingApplications: doc.status === 'APPROVED' && doc.isOpen && !deadlinePassed,
     deadlinePassed,
+    daysLeft: daysUntilDeadline(doc.deadlineAt, now),
     applicationCount: doc.applicationCount ?? 0,
     createdAt: doc.createdAt.toISOString(),
     updatedAt: doc.updatedAt.toISOString(),

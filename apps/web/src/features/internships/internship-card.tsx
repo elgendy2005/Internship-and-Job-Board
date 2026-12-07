@@ -18,11 +18,11 @@ export function CompanyMark({ name, logoUrl, className }: { name: string; logoUr
   );
 }
 
-export function DeadlineLabel({ internship, now = Date.now() }: { internship: InternshipView; now?: number }) {
+export function DeadlineLabel({ internship }: { internship: InternshipView }) {
   if (internship.deadlinePassed || !internship.isOpen) {
     return <Badge tone="neutral">Closed</Badge>;
   }
-  const days = Math.floor((new Date(internship.deadlineAt).getTime() - now) / 86_400_000);
+  const days = internship.daysLeft; // computed on the server at request time
   if (days <= 3) return <Badge tone="warn">{days <= 0 ? 'Closes today' : `Closes in ${days} day${days === 1 ? '' : 's'}`}</Badge>;
   return (
     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
