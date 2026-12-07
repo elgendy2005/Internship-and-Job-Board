@@ -18,8 +18,23 @@
   "implementation": "Vitest runs unit tests for the pure rules and integration tests for the services against a real MongoDB started in memory. Cucumber runs Gherkin scenarios for the business rules. Playwright drives the full ten-step hiring journey through the browser. A GitHub Actions workflow runs type checks, lint, all test levels and both production builds, and Docker Compose packages the platform, the journey site and MongoDB.",
   "technical": "Tests use injected clocks for deadlines, isolated databases per test file, and a development-only sign-in so end-to-end tests never touch Google. The E2E server seeds only the trusted authorizations; the test creates the posting, the approval and the application itself.",
   "collaboration": "The Definition of Done ties these checks to every story: tests written, a scenario for any rule change, lint clean, a reviewed pull request and green CI.",
-  "testing": "TESTING_RESULTS_PLACEHOLDER",
-  "images": [],
+  "testing": "Latest full local run on 7 December 2026 (details in docs/testing.md):\n• TypeScript: no errors across all packages, tests and both apps.\n• ESLint: 0 errors, 0 warnings.\n• Vitest: 146 tests passed in 10 files (87 unit, 59 integration on an in-memory MongoDB). Coverage of the core and services packages: 64.3% statements, 62.3% branches, 65.4% functions, 69.6% lines.\n• Cucumber: 6 feature files, 19 scenarios and 93 steps passed.\n• Playwright: the 10-step journey passed (10/10).\n• Both production builds succeeded.\n\nThe GitHub Actions workflow is in place but has not run yet, because this rebuild has not been pushed to the team repository. Its first result will be added here as evidence.",
+  "images": [
+    {
+      "file": "testing/playwright-e2e-report.png",
+      "type": "after",
+      "caption": "Playwright report: all 10 steps of the hiring journey passed.",
+      "alt": "Playwright HTML report showing 10 passed tests",
+      "downloadName": "testing-playwright-e2e-report"
+    },
+    {
+      "file": "testing/vitest-coverage-report.png",
+      "type": "gallery",
+      "caption": "Vitest coverage report for the core and services packages.",
+      "alt": "Vitest coverage report",
+      "downloadName": "testing-vitest-coverage"
+    }
+  ],
   "links": [],
   "publish": true
 }

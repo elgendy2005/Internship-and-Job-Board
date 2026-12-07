@@ -4,9 +4,9 @@ A user story is **Done** only when **every** item below is true. The PR template
 this checklist; reviewers check it before approving.
 
 - [ ] **Acceptance criteria met.** Every acceptance criterion of the story in
-      [stories.md](../week4/stories.md) / Jira works as written.
-- [ ] **Unit tests written.** New logic is covered by Vitest tests (domain rules and API
-      routes), and `npm test` passes.
+      [stories.md](../requirements/stories.md) / Jira works as written.
+- [ ] **Unit tests written.** New logic is covered by Vitest tests (domain rules and services),
+      and `npm test` passes.
 - [ ] **Gherkin scenario for any business-rule change.** Any change to a business rule
       (deadline, one application per posting, status transitions, approval visibility)
       has a scenario in `features/`, and `npm run bdd` passes.

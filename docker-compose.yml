@@ -1,0 +1,64 @@
+# Production-like stack for a VPS: MongoDB + platform + development journey.
+#   cp .env.example .env    # fill in AUTH_SECRET, Google credentials, URLs, INITIAL_OWNER_EMAIL
+#   docker compose up -d --build
+#   docker compose run --rm tools changelog:import
+# Put a TLS reverse proxy (Caddy, Nginx, Traefik) in front of ports 3000 and 3001.
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping").ok']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile, target: web }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/?directConnection=true
+      NODE_ENV: production
+      ENABLE_TEST_AUTH: 'false'
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      STORAGE_LOCAL_DIR: /data/storage
+      CHANGELOG_PUBLIC_DIR: /app/apps/changelog/public
+    ports: ['3000:3000']
+    volumes:
+      - media:/data/storage
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  changelog:
+    build: { context: ., dockerfile: docker/Dockerfile, target: changelog }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/?directConnection=true
+      NODE_ENV: production
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      STORAGE_LOCAL_DIR: /data/storage
+    ports: ['3001:3001']
+    volumes:
+      - media:/data/storage
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  tools:
+    build: { context: ., dockerfile: docker/Dockerfile, target: tools }
+    profiles: ['tools']
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/?directConnection=true
+      STORAGE_LOCAL_DIR: /data/storage
+    volumes:
+      - media:/data/storage
+    depends_on:
+      mongo: { condition: service_healthy }
+
+volumes:
+  mongo-data:
+  media:
