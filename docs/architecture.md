@@ -1,74 +1,111 @@
-# Architecture
+# Architecture (v0.3.0: separate API)
 
 ## Overview
 
 ```
- Browser ──► web (Next.js 16, :3000) ──┐
-                                             ├─► packages/services ─► packages/db (Mongoose) ─► MongoDB
- Browser ──► changelog (Next.js, :3001)─┘          │
-                                                         ├─► shared (pure rules, Zod schemas)
-                                                         └─► packages/storage (disk | S3) ─► screenshots
+                        ┌──────────────────────────────── api/ (NestJS 12, :4000) ───────────────────────────────┐
+ Browser ──► web/ (Next.js, :3000) ──┐  │ guards: session → CSRF → roles → owner rate limit                          │
+   │   server components / actions ──┼──►│ controllers ─► src/domain (rules, authorization, audit) ─► src/database ─► MongoDB
+   └── /api/* same-origin proxy ─────┘  │                                     └─► src/storage (disk | S3) ─► screenshots
+ Browser ──► changelog/ (Next.js, :3001) ──► /api/journey/* (published data, media, ZIPs)                           │
+                        └────────────────────────────────────────────────────────────────────────────────────────┘
+ shared/ (@ijb/shared): enums, labels, Zod schemas, pure rules and the API response types. Used by all three.
 ```
 
-Two independent Next.js applications share one database and the same domain packages. They can be deployed on
-different domains (`WEB_URL`, `CHANGELOG_URL`).
+Three independently deployable projects in one repository:
 
-## Layers
+| Project | Package | Role | Holds secrets? |
+|---|---|---|---|
+| `api/` | `@ijb/api` | NestJS REST API. The only process that talks to MongoDB and storage, signs sessions and runs Google OAuth. | Yes: `MONGODB_URI`, `AUTH_SECRET`, Google client secret |
+| `web/` | `@ijb/web` | Next.js frontend for students, recruiters, Career Offices and the Owner. | No |
+| `changelog/` | `@ijb/changelog` | Next.js Development Journey site. | No |
+| `shared/` | `@ijb/shared` | Contracts shared by all three. No framework or database code. | No |
+
+An ESLint rule (`no-restricted-imports`) fails the build if a frontend imports `mongoose`, `mongodb`, `sharp`,
+`next-auth` or anything from `@ijb/api`.
+
+## API layers
 
 | Layer | Location | Responsibility |
 |---|---|---|
-| Routes / pages | `apps/*/src/app` | Rendering, reading URL params. No business logic, no direct DB writes. |
-| Features | `web/src/features/*` | Client components plus Server Actions. A Server Action calls exactly one service through `runAction`. |
-| Services | `packages/services` | **The security boundary.** Each function takes a `ServiceContext` (actor loaded from MongoDB, clock, timezone), authorizes, scopes queries by organization, validates with Zod and writes audit logs. |
-| Core | `shared` | Pure, framework-free rules: status state machine, deadline/timezone math, URL safety, identity rules, permission matrix, Zod schemas, story registry. |
-| Data | `packages/db` | Mongoose models, indexes and the connection cache. |
-| Storage | `packages/storage` | `StorageAdapter` with `LocalDiskAdapter` (dev / Docker volume) and `S3Adapter` (AWS S3, Cloudflare R2, MinIO). |
+| HTTP | `api/src/modules/*.controller.ts` | Routing, query parsing, file uploads, CSV/ZIP streaming. Thin: one domain call per route. |
+| Cross-cutting | `api/src/http/` | `SessionGuard`, `CsrfGuard`, `RolesGuard` (+ `@Roles`), `OwnerWriteRateLimitGuard`, `ApiExceptionFilter`, session/OAuth cookies, CSV writer, OpenAPI helper. |
+| Domain | `api/src/domain/` | **The security boundary.** Each function takes a `ServiceContext` (actor loaded from MongoDB, clock, timezone), authorizes, scopes queries by organization, validates with the shared Zod schemas and writes audit logs. |
+| Data | `api/src/database/` | Mongoose models, indexes, connection cache (optional custom DNS for `mongodb+srv`). |
+| Storage | `api/src/storage/` | `StorageAdapter` with `LocalDiskAdapter` and `S3Adapter` (AWS S3, Cloudflare R2, MinIO). |
 
-The same services are used by the UI, the integration tests, the Gherkin steps and the scripts, so what is tested is
-exactly what runs.
+The domain layer is used unchanged by the HTTP controllers, the integration tests, the Gherkin steps and the
+operational scripts, so what is tested is what runs. Interactive API documentation (Swagger UI) is served at
+`/api/docs`, with request bodies generated from the same Zod schemas the domain validates with.
+
+### Error contract
+
+Every error response is `{ "error": { "code", "message", "fieldErrors"?, "requestId"? } }`. Domain errors map to
+400 (`VALIDATION`), 401, 403, 404, 409 (`CONFLICT`) and 429 (`RATE_LIMITED`); anything unexpected is logged with
+its request id and answered with a generic 500. Messages are always safe to show to users.
 
 ## Request lifecycle (authenticated)
 
-1. `proxy.ts` (Next 16 middleware) checks quickly for a session cookie on protected paths. This is a convenience, not a security control.
-2. The role layout (`app/<role>/layout.tsx`) calls `requireRole()`, which decodes the Auth.js JWT (`{ uid, sv }`), **reloads the user from MongoDB**, compares `sessionVersion`, rejects suspended users and checks the role.
-3. Pages call services with `getServiceContext()`. Services authorize again and scope every query (`companyId`, `careerOfficeId`, `studentId`) using the actor from the database, never IDs from the browser.
-4. Mutations go through Server Actions (POST only, with Next.js Origin checks), which call services. Domain errors become safe user messages; anything else is logged and returned as a generic error.
+1. **Browser → web.** `proxy.ts` redirects to `/login` if there is no `ijb_session` cookie on a protected path (a convenience, not a control).
+2. **web → API (server side).** Pages and Server Actions call `api()` in `web/src/lib/api/server.ts`, which forwards the visitor's cookies and the `X-IJB-CSRF: 1` header to `API_INTERNAL_URL`. A 404 renders the not-found page, a 401 redirects to sign-in.
+3. **API guards.** `SessionGuard` verifies the cookie (HS256 JWT with only `{ uid, sv }`), **reloads the user from MongoDB**, rejects suspended users and stale `sessionVersion`s (clearing the cookie), and refreshes the cookie daily. `CsrfGuard` requires the header on every write and rejects foreign `Origin`s. `@Roles` rejects the wrong role early.
+4. **Domain.** The controller builds a `ServiceContext` and calls one domain function, which authorizes again and scopes every query (`companyId`, `careerOfficeId`, `studentId`) by the actor from the database, never by IDs from the browser.
+5. **Browser → API directly** (same origin through the `/api/*` rewrite) is used only for OAuth redirects, media, CSV exports and the activity feed.
 
-## Authentication
+## Authentication (owned by the API)
 
-Auth.js v5 with the Google provider (OIDC, PKCE + state + nonce), with JWT sessions and **no database adapter**.
-`signIn` validates the ID-token claims (`shared/identity.ts`) and calls `signInWithIdentity` (`packages/services/auth.ts`):
-
-- The identity key is `(provider, sub)`. If an email already belongs to a different identity, sign-in is refused; accounts are never auto-linked.
-- The role is resolved with `resolveRole`: an existing Owner is kept; `INITIAL_OWNER_EMAIL` (verified) becomes Owner; an Owner grant (`ADMIN_GRANT`) is kept; a verified email on an active company or office allowlist becomes Recruiter or Career Office; everyone else is a Student.
-- A role change bumps `sessionVersion`, which invalidates existing tokens.
-
-A development-only Credentials provider (`test-login`, `@ijb.test` emails) exists only when `NODE_ENV !== 'production'`
-and `ENABLE_TEST_AUTH=true`; environment validation makes the production server refuse to start with it enabled.
+- `GET /api/auth/signin/google` creates PKCE, `state` and `nonce` with `openid-client`, keeps them in an
+  encrypted 10-minute `ijb_oauth` cookie (JWE, A256GCM) and redirects to Google.
+- `GET /api/auth/callback/google` checks the transaction, exchanges the code (PKCE), verifies the ID token
+  (signature, `iss`, `aud`, `exp`, `nonce`), re-validates the claims with `validateGoogleClaims` and calls
+  `signInWithIdentity`. It then sets `ijb_session` (`httpOnly`, `SameSite=Lax`, `Secure` in production) and redirects
+  to a sanitised same-origin path (`safeCallbackPath`).
+- The redirect URI did not change in the split (`{WEB_URL}/api/auth/callback/google`), because the web app proxies `/api/*` to the API.
+- Identity rules are unchanged: the key is `(provider, sub)`, accounts are never auto-linked by email, roles come
+  from `resolveRole` (Owner kept; verified `INITIAL_OWNER_EMAIL`; Owner grants; verified allowlisted emails), and
+  `@ecu.edu.eg` is a university badge only.
+- `POST /api/auth/test-login` (`@ijb.test` only) exists only outside production with `ENABLE_TEST_AUTH=true`; the API
+  refuses to boot if it is enabled with `NODE_ENV=production`, and the route answers 404 otherwise.
 
 ## Concurrency and integrity
 
-- Duplicate applications: unique compound index `(studentId, internshipId)`. E11000 is mapped to a friendly 409.
-- Review decisions: `findOneAndUpdate({ _id, status: 'PENDING', careerOfficeId })`, so a posting is decided exactly once.
-- Status changes: compare-and-set on the current status plus `$push` to the history in the same atomic update.
-- One email per organization: a unique multikey index on `authorizedEmails.email` / `adminEmails.email`, plus a service check across both collections.
+- Duplicate applications: unique compound index `(studentId, internshipId)`; E11000 becomes a 409.
+- Saved internships: unique `(studentId, internshipId)`; saving twice is a no-op.
+- Review decisions: `findOneAndUpdate({ _id, status: 'PENDING', careerOfficeId })`, so a posting is decided once.
+- Status changes: compare-and-set on the current status plus `$push` to the history in one atomic update.
+- One email per organization: unique multikey index on `authorizedEmails.email` / `adminEmails.email`.
 
 ## Time
 
-All deadlines use `PLATFORM_TIMEZONE` (default `Africa/Cairo`). `deadlineAt` is the end of the deadline day
-(23:59:59.999 local), computed DST-safely in `shared/deadline.ts`. Every rule takes `now` as a parameter, which
-makes tests deterministic.
+All deadlines use `PLATFORM_TIMEZONE` (default `Africa/Cairo`). `deadlineAt` is the end of the deadline day,
+computed DST-safely in `shared/src/deadline.ts`. Every rule takes `now` as a parameter, so tests are deterministic.
 
-## Changelog / Development Journey
+## Development Journey
 
-- Entries come from `content/entries/*.json` (static, verified, imported idempotently) and from the Owner CMS.
-- Screenshots: committed ones are served from `changelog/public/changelog/<chapter>/`; uploaded ones go through `StorageAdapter` and are served by `/media/...` **only if the entry is published**.
-- Downloads: single images with meaningful names, chapter ZIP, before/after pair ZIP and the full archive. All are streamed, contain only published images, and include `manifest.json` + `CAPTIONS.md`.
-- Statistics on the hero are computed from published entries and the story registry; nothing is hard-coded.
+- Chapters come from `content/entries/*.json` (imported idempotently) and from the Owner CMS in the web app.
+- The journey site reads `GET /api/journey` (published chapters, team, statistics derived from them).
+- Committed screenshots are static files of the journey site. Uploaded ones are served by
+  `/api/journey/media/...` **only while their chapter is published** (the Owner previews drafts through `/api/owner/journey/media/...`).
+- Downloads (single image, chapter ZIP, before/after pair ZIP, full archive) are streamed by the API with
+  `manifest.json` and `CAPTIONS.md`, and are rate limited.
+
+## Frontend design system (v0.3)
+
+OKLCH design tokens with a light and a dark theme (`next-themes`, system default, no flash), Geist type, an
+indigo-violet brand gradient, and status colours reserved for status. The app shell has a collapsible sidebar
+(remembered in a cookie), a glass top bar with breadcrumbs, a ⌘K command palette (`cmdk`), an activity popover and a
+theme switch. Charts (Recharts) read the same CSS variables, so they follow the theme. Motion respects
+`prefers-reduced-motion`. An axe accessibility scan runs in the E2E suite in both themes.
 
 ## Internationalisation
 
-English ships today through `next-intl` (`web/messages/en.json`), and `<html dir>` is derived from the locale.
-Layouts use logical properties only (`ms-/me-/ps-/pe-`, `start/end`), and directional icons flip with `rtl:rotate-180`,
-so adding `ar.json` and a locale switch does not require rewriting the UI. Most page copy is still inline English; it
-needs to be extracted into message files before an Arabic release.
+English ships through `next-intl`; `<html dir>` comes from the locale and layouts use logical properties only, so
+an Arabic locale needs message files, not a rewrite. Most page copy is still inline English.
+
+## Previous architecture (v0.2.0)
+
+Until tag **`v0.2.0-monolith`** (branch `legacy/monolith`), `apps/web` was a single Next.js application that
+rendered pages *and* contained the backend: Server Actions and Route Handlers called `packages/services`, which
+used `packages/db` (Mongoose) directly, and Auth.js handled Google sign-in inside the web process. The journey site
+opened its own database connection. The split moved that code into `api/` without changing the business rules; see
+the "Separating the API" chapter of the Development Journey and `docs/diagrams/`.

@@ -34,10 +34,14 @@ Development Journey site.
 - [x] Phase 6: Tests: unit, integration, BDD, E2E (see [testing.md](testing.md) for the recorded results)
 - [x] Phase 7: Polish (responsive layouts, empty/loading/error states, accessibility basics)
 - [x] Phase 8: Delivery (README, `.env.example`, Docker, CI, docs)
+- [x] Phase 9 (v0.3.0): keep v0.2.0 as tag `v0.2.0-monolith`; split the repo into `api/` (NestJS), `web/` and
+      `changelog/` (frontend-only Next.js) and `shared/`; move Google OAuth and sessions into the API; redesign the UI
+      (light/dark, ⌘K, charts); add saved internships, activity feeds and CSV exports; API HTTP, axe and experience tests
 
 ## Open items (team actions)
 
-- [ ] Create the Google OAuth client and fill `.env` ([auth-google-setup.md](auth-google-setup.md)); test a real Google sign-in.
+- [x] Create the Google OAuth client and fill `.env` ([auth-google-setup.md](auth-google-setup.md)).
+- [ ] Test a real Google sign-in end to end (the redirect to Google's account picker has been verified; completing it needs a person).
 - [ ] Push to the team GitHub repository and confirm the CI run is green.
 - [ ] Build and run the Docker images once on a machine with Docker.
 - [ ] Sprint reviews: the PO accepts each story in Jira; set changelog entries to **verified** afterwards.

@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isValidTimeZone } from '@ijb/shared';
@@ -39,8 +40,20 @@ const schema = z
 
 export type ApiEnv = z.output<typeof schema> & { WEB_URL: string; isProduction: boolean };
 
-/** api/ (this project) and the repository root, resolved from this file so the cwd does not matter. */
-export const API_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+/**
+ * api/ (this project) and the repository root, found by walking up from this module to the
+ * package.json named @ijb/api. Works from src/ (tsx) and from the dist/ bundle alike.
+ */
+function findApiDir(): string {
+  let dir = path.dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 6; i++) {
+    const pkg = path.join(dir, 'package.json');
+    if (existsSync(pkg) && (JSON.parse(readFileSync(pkg, 'utf8')) as { name?: string }).name === '@ijb/api') return dir;
+    dir = path.dirname(dir);
+  }
+  return process.cwd();
+}
+export const API_DIR = findApiDir();
 export const REPO_ROOT = path.resolve(API_DIR, '..');
 
 let cached: ApiEnv | null = null;

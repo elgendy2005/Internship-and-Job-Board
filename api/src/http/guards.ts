@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { isDomainError, type Actor, type ApiErrorBody, type Role } from '@ijb/shared';
 import type { Request, Response } from 'express';
-import { loadSessionActor, makeContext, type ServiceContext } from '@ijb/api/domain';
+import { consumeRateLimit, loadSessionActor, makeContext, RATE_LIMITS, type ServiceContext } from '@ijb/api/domain';
 import { env } from '../config/env';
 import { SESSION_COOKIE, SESSION_REFRESH_AFTER_S, clearSessionCookie, setSessionCookie, verifySession } from './session';
 
@@ -61,6 +61,16 @@ export class CsrfGuard implements CanActivate {
     if (origin && origin !== env().WEB_URL && origin !== env().CHANGELOG_URL) {
       throw new HttpException(errorBody('CSRF', 'Cross-site request blocked.'), 403);
     }
+    return true;
+  }
+}
+
+/** Global guard #4: every Owner write is rate limited per actor (on top of authorization). */
+export class OwnerWriteRateLimitGuard implements CanActivate {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const req = context.switchToHttp().getRequest<ApiRequest>();
+    if (!UNSAFE.has(req.method) || !req.path.startsWith('/api/owner/') || !req.actor) return true;
+    await consumeRateLimit('owner', req.actor.id, RATE_LIMITS.adminMutation);
     return true;
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "ijb-platform",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Internship & Job Board platform and its Development Journey site (SET 312, Group 2, Project 8).",
   "type": "module",
@@ -14,26 +14,29 @@
     "changelog"
   ],
   "scripts": {
-    "dev": "concurrently -k -n web,changelog -c blue,magenta \"npm:dev:web\" \"npm:dev:changelog\"",
+    "dev": "concurrently -k -n api,web,journey -c green,blue,magenta \"npm:dev:api\" \"npm:dev:web\" \"npm:dev:changelog\"",
+    "dev:api": "npm run dev -w @ijb/api",
     "dev:web": "npm run dev -w @ijb/web",
     "dev:changelog": "npm run dev -w @ijb/changelog",
-    "build": "npm run build -w @ijb/web && npm run build -w @ijb/changelog",
+    "build": "npm run build -w @ijb/api && npm run build -w @ijb/web && npm run build -w @ijb/changelog",
+    "start:api": "npm run start -w @ijb/api",
     "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @ijb/api && npm run typecheck -w @ijb/web && npm run typecheck -w @ijb/changelog",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:api": "vitest run --project api",
     "test:coverage": "vitest run --coverage",
     "bdd": "node --import tsx ./node_modules/@cucumber/cucumber/bin/cucumber.js --config cucumber.mjs",
     "test:e2e": "playwright test",
+    "db:local": "tsx api/scripts/dev-db.ts",
     "bootstrap:owner": "tsx --env-file-if-exists=.env api/scripts/bootstrap-owner.ts",
     "seed:demo": "tsx --env-file-if-exists=.env api/scripts/seed-demo.ts",
     "changelog:import": "tsx --env-file-if-exists=.env api/scripts/import-changelog.ts",
-    "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts",
-    "db:local": "tsx api/scripts/dev-db.ts",
-    "test:api": "vitest run --project api"
+    "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@cucumber/cucumber": "^13.3.0",
     "@eslint/js": "^10.0.1",
     "@next/eslint-plugin-next": "^16.5.1",

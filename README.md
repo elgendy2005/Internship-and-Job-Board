@@ -6,10 +6,14 @@ Recruiters publish internships with requirements and a deadline, a university **
 and **students** apply with a CV link and follow every status change. A separate **Development Journey** site
 documents how the product was built, chapter by chapter, with real before/after screenshots.
 
-| Site | Default URL | What it is |
+| Project | Default URL | What it is |
 |---|---|---|
-| Platform (`web`) | http://localhost:3000 | The Internship & Job Board for students, recruiters, Career Offices and the Owner |
-| Development Journey (`changelog`) | http://localhost:3001 | Public, scroll-driven changelog with screenshots and downloads |
+| API (`api/`, NestJS) | http://localhost:4000/api · docs at `/api/docs` | REST API that owns MongoDB, sign-in, storage and every business rule |
+| Platform (`web/`, Next.js) | http://localhost:3000 | Frontend for students, recruiters, Career Offices and the Owner (light and dark themes) |
+| Development Journey (`changelog/`, Next.js) | http://localhost:3001 | Public, scroll-driven changelog with screenshots and downloads |
+
+Both frontends are **API clients only**: they hold no database credentials or OAuth secrets and import no server
+code (a lint rule enforces it). The previous single-app version is kept as tag `v0.2.0-monolith`.
 
 **Key rule:** applications close at the end of the deadline day, a student can apply once per posting, and status
 only moves forward (`APPLIED → SHORTLISTED → INTERVIEW → OFFER`), except to `REJECTED`. `OFFER` and `REJECTED` are final.
@@ -26,22 +30,24 @@ only moves forward (`APPLIED → SHORTLISTED → INTERVIEW → OFFER`), except t
 
 ## Tech stack
 
-Next.js 16 (App Router, TypeScript strict) · Auth.js v5 with Google OAuth · MongoDB + Mongoose · Tailwind CSS 4 with
-shadcn-style components · Zod · React Hook Form · TanStack Table · Recharts · Motion · Vitest · Cucumber · Playwright ·
-GitHub Actions · Docker Compose.
+**API:** NestJS 12 (TypeScript strict, ESM) · MongoDB + Mongoose · Google OpenID Connect (`openid-client`, PKCE) ·
+`jose` sessions · Swagger/OpenAPI · pino logging · helmet · sharp.
+**Frontends:** Next.js 16 (App Router) · Tailwind CSS 4 · next-themes (light/dark) · cmdk · Motion · Recharts ·
+React Hook Form · TanStack Table · Zod.
+**Quality:** Vitest (unit, integration, API HTTP with supertest) · Cucumber · Playwright + axe · GitHub Actions ·
+Docker Compose.
 
 ```
-web          Main platform (port 3000)
-changelog    Development Journey (port 3001)
-shared     Pure domain rules: state machine, deadlines, validation, permissions, identity rules
-packages/db       Mongoose connection and models (with the indexes the rules depend on)
-packages/services Business logic with server-side authorization (used by both apps, tests and BDD)
-packages/storage  Screenshot storage: local disk or any S3-compatible bucket
-tests/            unit · integration (in-memory MongoDB) · e2e (Playwright)
-features/         Gherkin scenarios + step definitions
-content/          Verified changelog entries and team roles (imported into MongoDB)
-docs/             Architecture, schema, permissions, business rules, setup and deployment guides
-scripts/          dev DB, demo seed, owner bootstrap, changelog import, screenshot capture, E2E server
+api/         NestJS API (port 4000): src/modules (controllers), src/http (guards, sessions),
+             src/domain (business rules + authorization), src/database (Mongoose), src/storage, scripts/
+web/         Next.js platform frontend (port 3000)
+changelog/   Next.js Development Journey (port 3001)
+shared/      Contracts used by all three: enums, Zod schemas, pure rules, API response types
+tests/       unit · integration (in-memory MongoDB) · api (HTTP) · e2e (Playwright)
+features/    Gherkin scenarios + step definitions
+content/     Verified changelog entries and team roles (imported into MongoDB)
+docs/        Architecture, schema, permissions, business rules, setup and deployment guides
+scripts/     screenshot capture, E2E stack
 ```
 
 ## Prerequisites
@@ -71,7 +77,7 @@ Edit `.env`:
 ```bash
 npm run seed:demo             # optional: fictional demo data (@ijb.test accounts)
 npm run changelog:import      # load the Development Journey chapters and team
-npm run dev                   # platform on :3000 + journey on :3001
+npm run dev                   # API on :4000 + platform on :3000 + journey on :3001
 ```
 
 ### Test sign-in (development only)
@@ -93,13 +99,13 @@ The production server refuses to start serving if `ENABLE_TEST_AUTH=true`.
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Both apps in development (`dev:web`, `dev:changelog` for one) |
-| `npm run build` | Production builds of both apps |
-| `npm run typecheck` | TypeScript for packages, tests and both apps |
+| `npm run dev` | API + both frontends in development (`dev:api`, `dev:web`, `dev:changelog` for one) |
+| `npm run build` | Production builds: API bundle (`api/dist`) and both frontends |
+| `npm run typecheck` | TypeScript for shared, tests, the API and both frontends |
 | `npm run lint` | ESLint, fails on any warning |
-| `npm test` | Vitest unit + integration tests (`test:unit`, `test:integration`, `test:coverage`) |
+| `npm test` | Vitest unit, integration and API HTTP tests (`test:unit`, `test:integration`, `test:api`, `test:coverage`) |
 | `npm run bdd` | Cucumber Gherkin scenarios in `features/` |
-| `npm run test:e2e` | Playwright 10-step hiring journey (starts its own isolated stack on :3100) |
+| `npm run test:e2e` | Playwright: the 10-step hiring journey + theme, ⌘K, saved internships and axe checks (own stack: API :4100, web :3100) |
 | `npm run db:local` | Local persistent MongoDB on :27018 (data in `.data/mongo`) |
 | `npm run seed:demo` | Fictional demo data (`-- --reset` to recreate) |
 | `npm run changelog:import` | Import `content/` into MongoDB (`-- --update` to refresh static entries) |
@@ -109,15 +115,17 @@ The production server refuses to start serving if `ENABLE_TEST_AUTH=true`.
 ## Testing
 
 - **Unit** (`tests/unit`): state machine, timezone-safe deadlines, URL safety, validation schemas, permissions, Google claim validation, role resolution.
-- **Integration** (`tests/integration`): services against a real in-memory MongoDB, covering IDOR, privilege escalation, duplicate races, atomic updates, deadlines, audit logs and changelog media.
+- **Integration** (`tests/integration`): the domain layer against a real in-memory MongoDB, covering IDOR, privilege escalation, duplicate races, atomic updates, deadlines, audit logs, changelog media, saved internships and activity feeds.
+- **API HTTP** (`tests/api`): the real NestJS app with supertest: 401/403/404 envelopes, CSRF header and Origin checks, stale sessions, tampered cookies, test sign-in absent in production, forged OAuth callbacks, CSV injection safety, draft media hidden.
 - **BDD** (`features/`): Gherkin scenarios for the deadline, duplicates, the status transitions (Scenario Outline), approval visibility and access control.
-- **E2E** (`tests/e2e`): student signs in → recruiter creates → Career Office approves → student discovers and applies → duplicate refused → recruiter shortlists → interview → offer.
+- **E2E** (`tests/e2e`): student signs in → recruiter creates → Career Office approves → student discovers and applies → duplicate refused → recruiter shortlists → interview → offer; then dark mode, ⌘K navigation, saved internships and an axe accessibility scan in both themes.
 
 See [docs/testing.md](docs/testing.md) for details and the latest recorded results.
 
 ## Deployment
 
-Docker Compose (MongoDB + platform + journey + a tools image for scripts) is described in
+Docker Compose (MongoDB + API + platform + journey + a tools image for scripts; only the two frontends publish
+ports) is described in
 [docs/deployment.md](docs/deployment.md). Both domains are configurable (`WEB_URL`, `CHANGELOG_URL`); DNS and TLS are
 not assumed.
 

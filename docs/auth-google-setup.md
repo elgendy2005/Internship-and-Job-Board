@@ -1,4 +1,8 @@
-# Google OAuth setup (Auth.js v5)
+# Google OAuth setup
+
+> Since v0.3.0 sign-in is handled by the **NestJS API** (`api/src/modules/auth.controller.ts`, using `openid-client`).
+> The web app proxies `/api/*` to the API, so the browser-facing redirect URI is unchanged: credentials created for
+> v0.2.0 keep working without any change in Google Cloud.
 
 Google is the only real sign-in provider. This guide uses **only free Google Cloud features**:
 no billing account, no payment method, and no paid APIs are needed for "Sign in with Google".
@@ -52,11 +56,11 @@ Edit the **repository-root** `.env` (never commit it):
 AUTH_GOOGLE_ID=<client id>.apps.googleusercontent.com
 AUTH_GOOGLE_SECRET=<client secret>
 AUTH_SECRET=<already generated; keep it>      # node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-AUTH_URL=http://localhost:3000
+WEB_URL=http://localhost:3000                  # the API builds the redirect URI from this (AUTH_URL is accepted too)
 INITIAL_OWNER_EMAIL=<the Google email that should become the first Owner>
 ```
 
-Restart `npm run dev:web` after changing `.env`.
+Restart the API (`npm run dev:api`, or `npm run dev` for everything) after changing `.env`. Only the API reads these values.
 
 ## 5. Test the flow
 
@@ -75,12 +79,14 @@ Restart `npm run dev:web` after changing `.env`.
 | `Error 403: access_denied` / "app is being tested" | Account is not a test user | Add it under **Audience → Test users** |
 | Login page shows "Google sign-in is not configured" | `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET` empty | Fill `.env` and restart |
 | "This email is already linked to a different sign-in" | Another identity already owns that email | By design: accounts are never auto-linked by email |
-| `?error=Configuration` | Missing/invalid `AUTH_SECRET`, or the provider is disabled | Check `.env` |
+| `?error=Configuration` | Google credentials missing on the API, or Google discovery unreachable | Check `.env` and restart the API |
+| `?error=OAuthCallbackError` | The sign-in transaction cookie expired (10 minutes) or was missing | Start sign-in again from `/login` |
 
 ## Security notes
 
-- Checks: PKCE, `state` and `nonce`; Auth.js verifies the ID token signature, `iss`, `aud` and `exp`, and the app re-checks `iss`, `aud`, `exp`, `sub`, `email` and `email_verified`.
+- Checks: PKCE, `state` and `nonce` (kept in an encrypted, 10-minute, httpOnly cookie); `openid-client` verifies the ID token signature, `iss`, `aud`, `exp` and `nonce`, and the API re-checks `iss`, `aud`, `exp`, `sub`, `email` and `email_verified`.
+- The session is an httpOnly, `SameSite=Lax` cookie holding only the user id and session version; the user is reloaded from MongoDB on every request.
 - The identity key is Google's immutable `sub` claim. Email addresses are never used to link accounts.
 - Privileged roles require `email_verified: true`, and come only from `INITIAL_OWNER_EMAIL`, company or office allowlists, or an explicit Owner grant.
 - `@ecu.edu.eg` (or any domain configured in Owner → Settings) only adds a university badge. It never grants a role.
-- The test-only credentials sign-in (`ENABLE_TEST_AUTH=true`) accepts only `@ijb.test` addresses, exists only outside production, and the server refuses to start in production if it is enabled.
+- The test-only credentials sign-in (`ENABLE_TEST_AUTH=true`) accepts only `@ijb.test` addresses, exists only outside production, and the API refuses to start in production if it is enabled.

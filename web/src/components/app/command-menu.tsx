@@ -72,18 +72,6 @@ export function CommandMenu({ role, changelogUrl }: { role: Role; changelogUrl: 
               </div>
               <Command.List className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
                 <Command.Empty className="py-10 text-center text-sm text-muted-foreground">No matches.</Command.Empty>
-                {query.trim().length > 1 ? (
-                  <Command.Group heading="Search">
-                    <Command.Item
-                      value={`search internships ${query}`}
-                      onSelect={() => run(() => router.push(`/internships?q=${encodeURIComponent(query.trim())}`))}
-                      className={item}
-                    >
-                      <Search /> Search internships for “{query.trim()}”
-                      <CornerDownLeft className="ms-auto" />
-                    </Command.Item>
-                  </Command.Group>
-                ) : null}
                 <Command.Group heading="Go to">
                   {navItems(role).map((n) => (
                     <Command.Item key={n.href} value={`go ${n.label}`} onSelect={() => run(() => router.push(n.href))} className={item}>
@@ -95,6 +83,20 @@ export function CommandMenu({ role, changelogUrl }: { role: Role; changelogUrl: 
                     <BookOpen /> Development journey
                   </Command.Item>
                 </Command.Group>
+                {query.trim().length > 1 ? (
+                  <Command.Group heading="Search" forceMount>
+                    <Command.Item
+                      // Always shown, but never outranks a matching page: its value does not contain the query.
+                      forceMount
+                      value="search-internships-action"
+                      onSelect={() => run(() => router.push(`/internships?q=${encodeURIComponent(query.trim())}`))}
+                      className={item}
+                    >
+                      <Search /> Search internships for “{query.trim()}”
+                      <CornerDownLeft className="ms-auto" />
+                    </Command.Item>
+                  </Command.Group>
+                ) : null}
                 <Command.Group heading="Theme">
                   {(
                     [

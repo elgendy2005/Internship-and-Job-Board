@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
-import { ApiExceptionFilter, CsrfGuard, RolesGuard, SessionGuard } from './http/guards';
+import { ApiExceptionFilter, CsrfGuard, OwnerWriteRateLimitGuard, RolesGuard, SessionGuard } from './http/guards';
 import { AuthController } from './modules/auth.controller';
 import { HealthController } from './modules/health.controller';
 import { JourneyController } from './modules/journey.controller';
@@ -45,10 +45,11 @@ import { ReviewController } from './modules/review.controller';
     JourneyController,
   ],
   providers: [
-    // Order matters: resolve the session first, then CSRF, then role checks.
+    // Order matters: resolve the session first, then CSRF, then role checks, then owner write limits.
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: CsrfGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: OwnerWriteRateLimitGuard },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
   ],
 })
