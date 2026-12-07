@@ -11,6 +11,7 @@ const schema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
     MONGODB_DB: z.string().optional(),
+    MONGODB_DNS_SERVERS: z.string().optional(),
     AUTH_SECRET: z.string().min(32, 'AUTH_SECRET must be at least 32 characters'),
     AUTH_URL: z.url().optional(),
     AUTH_GOOGLE_ID: z.string().optional().default(''),
