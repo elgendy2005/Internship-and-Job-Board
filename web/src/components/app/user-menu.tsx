@@ -3,11 +3,13 @@
 import { LABELS, type Role } from '@ijb/shared';
 import { Bookmark, ExternalLink, FileText, LogOut, UserRound } from 'lucide-react';
 import Link from 'next/link';
+import { useTransition } from 'react';
 import { Avatar } from '@/components/ui/misc';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown';
 import { signOutAction } from '@/features/auth/actions';
 
 export function UserMenu({ name, email, role, changelogUrl }: { name: string; email: string; role: Role; changelogUrl: string }) {
+  const [signingOut, startSignOut] = useTransition();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2 rounded-full p-0.5 ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-primary/30" aria-label="Account menu">
@@ -45,13 +47,10 @@ export function UserMenu({ name, email, role, changelogUrl }: { name: string; em
           </a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <form action={signOutAction}>
-          <DropdownMenuItem asChild>
-            <button type="submit" className="w-full" data-testid="sign-out">
-              <LogOut /> Sign out
-            </button>
-          </DropdownMenuItem>
-        </form>
+        {/* Call the action on select: a <form> inside the menu is unmounted before it can submit. */}
+        <DropdownMenuItem data-testid="sign-out" disabled={signingOut} onSelect={() => startSignOut(() => signOutAction())}>
+          <LogOut /> {signingOut ? 'Signing out…' : 'Sign out'}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

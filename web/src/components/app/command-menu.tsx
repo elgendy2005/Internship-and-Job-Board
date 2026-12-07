@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, CornerDownLeft, LogOut, Monitor, Moon, Search, Su
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { Kbd } from '@/components/ui/misc';
 import { signOutAction } from '@/features/auth/actions';
 import { cn } from '@/lib/utils';
@@ -18,6 +18,7 @@ export function CommandMenu({ role, changelogUrl }: { role: Role; changelogUrl: 
   const [query, setQuery] = useState('');
   const router = useRouter();
   const { setTheme } = useTheme();
+  const [, startSignOut] = useTransition();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -111,7 +112,7 @@ export function CommandMenu({ role, changelogUrl }: { role: Role; changelogUrl: 
                   ))}
                 </Command.Group>
                 <Command.Group heading="Account">
-                  <Command.Item value="sign out log out" onSelect={() => run(() => void signOutAction())} className={cn(item)}>
+                  <Command.Item value="sign out log out" onSelect={() => run(() => startSignOut(() => signOutAction()))} className={cn(item)}>
                     <LogOut /> Sign out
                   </Command.Item>
                 </Command.Group>

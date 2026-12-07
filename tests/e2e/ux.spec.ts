@@ -66,6 +66,17 @@ test.describe.serial('experience', () => {
     await expect(student.getByTestId('saved-list').getByTestId('internship-card')).toHaveCount(1);
   });
 
+  test('signing out from the account menu ends the session', async ({ browser }) => {
+    const student = await signIn(browser, 'student.e2e@ijb.test', 'E2E Student');
+    await student.waitForLoadState('networkidle');
+    await student.getByRole('button', { name: 'Account menu' }).click();
+    await student.getByTestId('sign-out').click();
+    await expect(student).toHaveURL(/\/$/);
+    expect((await student.context().cookies()).some((c) => c.name === 'ijb_session')).toBe(false);
+    await student.goto('/student');
+    await expect(student).toHaveURL(/\/login/);
+  });
+
   for (const scheme of ['light', 'dark'] as const) {
     test(`public pages have no serious accessibility violations (${scheme})`, async ({ browser }) => {
       const page = await (await browser.newContext({ colorScheme: scheme, reducedMotion: 'reduce' })).newPage();
