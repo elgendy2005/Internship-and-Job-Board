@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
-import { endOfDayInZone, type ApplicationStatus } from '@ijb/core';
-import { Application, CareerOffice, Company, Internship, User } from '@ijb/db';
+import { endOfDayInZone, type ApplicationStatus } from '@ijb/shared';
+import { Application, CareerOffice, Company, Internship, User } from '@ijb/api/database';
 import {
   applyToInternship,
   createInternship,
@@ -13,7 +13,7 @@ import {
   signInWithIdentity,
   updateApplicationStatus,
   type Actor,
-} from '@ijb/services';
+} from '@ijb/api/domain';
 import type { IjbWorld } from '../support/world';
 
 const TZ = 'Africa/Cairo';

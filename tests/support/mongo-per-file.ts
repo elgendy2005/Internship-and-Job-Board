@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { connectDb, disconnectDb, syncIndexes } from '@ijb/db';
+import { connectDb, disconnectDb, syncIndexes } from '@ijb/api/database';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach } from 'vitest';
 

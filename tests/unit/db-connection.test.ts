@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveSrvWithCustomDns } from '../../packages/db/src/connection';
+import { resolveSrvWithCustomDns } from '../../api/src/database/connection';
 
 describe('resolveSrvWithCustomDns', () => {
   it('leaves the URI untouched when no custom DNS servers are configured', async () => {

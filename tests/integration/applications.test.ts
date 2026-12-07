@@ -1,4 +1,4 @@
-import { Application, AuditLog } from '@ijb/db';
+import { Application, AuditLog } from '@ijb/api/database';
 import {
   applyToInternship,
   DEADLINE_CLOSED_MESSAGE,
@@ -9,7 +9,7 @@ import {
   listMyApplications,
   setInternshipOpen,
   updateApplicationStatus,
-} from '@ijb/services';
+} from '@ijb/api/domain';
 import { describe, expect, it } from 'vitest';
 import { createCompany, createUser, ctxFor, insertInternship, NOW, world } from '../support/fixtures';
 

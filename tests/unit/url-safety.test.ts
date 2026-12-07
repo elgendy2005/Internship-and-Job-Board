@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkSafeHttpsUrl, isSafeHttpsUrl } from '@ijb/core';
+import { checkSafeHttpsUrl, isSafeHttpsUrl } from '@ijb/shared';
 
 describe('safe CV / external URL validation (IJB-19)', () => {
   it.each([

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { AfterAll, Before, BeforeAll, setDefaultTimeout, setWorldConstructor, World } from '@cucumber/cucumber';
-import { connectDb, disconnectDb, syncIndexes } from '@ijb/db';
+import { connectDb, disconnectDb, syncIndexes } from '@ijb/api/database';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 

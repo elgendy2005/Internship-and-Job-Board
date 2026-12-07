@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveRole, universityForEmail, validateGoogleClaims, type RoleInputs } from '@ijb/core';
+import { resolveRole, universityForEmail, validateGoogleClaims, type RoleInputs } from '@ijb/shared';
 
 const CLIENT_ID = 'test-client-id.apps.googleusercontent.com';
 const NOW = new Date('2026-12-07T10:00:00Z');

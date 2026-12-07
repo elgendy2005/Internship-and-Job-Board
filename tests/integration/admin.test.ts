@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { AuditLog, ChangelogEntry, TeamMember, User } from '@ijb/db';
+import { AuditLog, ChangelogEntry, TeamMember, User } from '@ijb/api/database';
 import {
   authorizeCareerOfficeEmail,
   authorizeCompanyEmail,
@@ -19,8 +19,8 @@ import {
   setUserStatus,
   updateOwnProfile,
   uploadEntryImages,
-} from '@ijb/services';
-import { LocalDiskAdapter, setStorageForTests } from '@ijb/storage';
+} from '@ijb/api/domain';
+import { LocalDiskAdapter, setStorageForTests } from '@ijb/api/storage';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createUser, ctxFor, world } from '../support/fixtures';

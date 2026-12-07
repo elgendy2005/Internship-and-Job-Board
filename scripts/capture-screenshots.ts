@@ -8,16 +8,16 @@
  *
  *   npm run screenshots                     (BEFORE_URL defaults to http://localhost:3200)
  *
- * Output: apps/changelog/public/changelog/<chapter>/<name>.png. Only fictional demo data is shown.
+ * Output: changelog/public/changelog/<chapter>/<name>.png. Only fictional demo data is shown.
  */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
-import { Application, connectDb, disconnectDb, Internship, User } from '@ijb/db';
+import { Application, connectDb, disconnectDb, Internship, User } from '@ijb/api/database';
 
 const WEB = process.env.CAPTURE_WEB_URL ?? 'http://localhost:3000';
 const BEFORE = process.env.BEFORE_URL ?? 'http://localhost:3200';
-const OUT = path.resolve('apps/changelog/public/changelog');
+const OUT = path.resolve('changelog/public/changelog');
 const VIEWPORT = { width: 1440, height: 900 };
 
 await connectDb();

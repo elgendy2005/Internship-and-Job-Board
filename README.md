@@ -8,8 +8,8 @@ documents how the product was built, chapter by chapter, with real before/after 
 
 | Site | Default URL | What it is |
 |---|---|---|
-| Platform (`apps/web`) | http://localhost:3000 | The Internship & Job Board for students, recruiters, Career Offices and the Owner |
-| Development Journey (`apps/changelog`) | http://localhost:3001 | Public, scroll-driven changelog with screenshots and downloads |
+| Platform (`web`) | http://localhost:3000 | The Internship & Job Board for students, recruiters, Career Offices and the Owner |
+| Development Journey (`changelog`) | http://localhost:3001 | Public, scroll-driven changelog with screenshots and downloads |
 
 **Key rule:** applications close at the end of the deadline day, a student can apply once per posting, and status
 only moves forward (`APPLIED → SHORTLISTED → INTERVIEW → OFFER`), except to `REJECTED`. `OFFER` and `REJECTED` are final.
@@ -31,9 +31,9 @@ shadcn-style components · Zod · React Hook Form · TanStack Table · Recharts 
 GitHub Actions · Docker Compose.
 
 ```
-apps/web          Main platform (port 3000)
-apps/changelog    Development Journey (port 3001)
-packages/core     Pure domain rules: state machine, deadlines, validation, permissions, identity rules
+web          Main platform (port 3000)
+changelog    Development Journey (port 3001)
+shared     Pure domain rules: state machine, deadlines, validation, permissions, identity rules
 packages/db       Mongoose connection and models (with the indexes the rules depend on)
 packages/services Business logic with server-side authorization (used by both apps, tests and BDD)
 packages/storage  Screenshot storage: local disk or any S3-compatible bucket

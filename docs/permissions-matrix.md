@@ -1,6 +1,6 @@
 # Permissions matrix
 
-Source of truth: `packages/core/src/permissions.ts` (role → capability) plus the **scope checks** in each service.
+Source of truth: `shared/src/permissions.ts` (role → capability) plus the **scope checks** in each service.
 Both layers run on the server for every request; the UI only hides what the server would refuse anyway.
 
 | Capability | Owner | Career Office | Recruiter | Student | Anonymous | Scope enforced by the service |

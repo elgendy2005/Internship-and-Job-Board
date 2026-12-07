@@ -3,10 +3,10 @@
 ## Overview
 
 ```
- Browser ──► apps/web (Next.js 16, :3000) ──┐
+ Browser ──► web (Next.js 16, :3000) ──┐
                                              ├─► packages/services ─► packages/db (Mongoose) ─► MongoDB
- Browser ──► apps/changelog (Next.js, :3001)─┘          │
-                                                         ├─► packages/core (pure rules, Zod schemas)
+ Browser ──► changelog (Next.js, :3001)─┘          │
+                                                         ├─► shared (pure rules, Zod schemas)
                                                          └─► packages/storage (disk | S3) ─► screenshots
 ```
 
@@ -18,9 +18,9 @@ different domains (`WEB_URL`, `CHANGELOG_URL`).
 | Layer | Location | Responsibility |
 |---|---|---|
 | Routes / pages | `apps/*/src/app` | Rendering, reading URL params. No business logic, no direct DB writes. |
-| Features | `apps/web/src/features/*` | Client components plus Server Actions. A Server Action calls exactly one service through `runAction`. |
+| Features | `web/src/features/*` | Client components plus Server Actions. A Server Action calls exactly one service through `runAction`. |
 | Services | `packages/services` | **The security boundary.** Each function takes a `ServiceContext` (actor loaded from MongoDB, clock, timezone), authorizes, scopes queries by organization, validates with Zod and writes audit logs. |
-| Core | `packages/core` | Pure, framework-free rules: status state machine, deadline/timezone math, URL safety, identity rules, permission matrix, Zod schemas, story registry. |
+| Core | `shared` | Pure, framework-free rules: status state machine, deadline/timezone math, URL safety, identity rules, permission matrix, Zod schemas, story registry. |
 | Data | `packages/db` | Mongoose models, indexes and the connection cache. |
 | Storage | `packages/storage` | `StorageAdapter` with `LocalDiskAdapter` (dev / Docker volume) and `S3Adapter` (AWS S3, Cloudflare R2, MinIO). |
 
@@ -37,7 +37,7 @@ exactly what runs.
 ## Authentication
 
 Auth.js v5 with the Google provider (OIDC, PKCE + state + nonce), with JWT sessions and **no database adapter**.
-`signIn` validates the ID-token claims (`packages/core/identity.ts`) and calls `signInWithIdentity` (`packages/services/auth.ts`):
+`signIn` validates the ID-token claims (`shared/identity.ts`) and calls `signInWithIdentity` (`packages/services/auth.ts`):
 
 - The identity key is `(provider, sub)`. If an email already belongs to a different identity, sign-in is refused; accounts are never auto-linked.
 - The role is resolved with `resolveRole`: an existing Owner is kept; `INITIAL_OWNER_EMAIL` (verified) becomes Owner; an Owner grant (`ADMIN_GRANT`) is kept; a verified email on an active company or office allowlist becomes Recruiter or Career Office; everyone else is a Student.
@@ -56,19 +56,19 @@ and `ENABLE_TEST_AUTH=true`; environment validation makes the production server 
 ## Time
 
 All deadlines use `PLATFORM_TIMEZONE` (default `Africa/Cairo`). `deadlineAt` is the end of the deadline day
-(23:59:59.999 local), computed DST-safely in `packages/core/deadline.ts`. Every rule takes `now` as a parameter, which
+(23:59:59.999 local), computed DST-safely in `shared/deadline.ts`. Every rule takes `now` as a parameter, which
 makes tests deterministic.
 
 ## Changelog / Development Journey
 
 - Entries come from `content/entries/*.json` (static, verified, imported idempotently) and from the Owner CMS.
-- Screenshots: committed ones are served from `apps/changelog/public/changelog/<chapter>/`; uploaded ones go through `StorageAdapter` and are served by `/media/...` **only if the entry is published**.
+- Screenshots: committed ones are served from `changelog/public/changelog/<chapter>/`; uploaded ones go through `StorageAdapter` and are served by `/media/...` **only if the entry is published**.
 - Downloads: single images with meaningful names, chapter ZIP, before/after pair ZIP and the full archive. All are streamed, contain only published images, and include `manifest.json` + `CAPTIONS.md`.
 - Statistics on the hero are computed from published entries and the story registry; nothing is hard-coded.
 
 ## Internationalisation
 
-English ships today through `next-intl` (`apps/web/messages/en.json`), and `<html dir>` is derived from the locale.
+English ships today through `next-intl` (`web/messages/en.json`), and `<html dir>` is derived from the locale.
 Layouts use logical properties only (`ms-/me-/ps-/pe-`, `start/end`), and directional icons flip with `rtl:rotate-180`,
 so adding `ar.json` and a locale switch does not require rewriting the UI. Most page copy is still inline English; it
 needs to be extracted into message files before an Arabic release.

@@ -65,4 +65,4 @@ changelog.example.com {
 ## Alternative: Vercel + Atlas
 
 Both apps also run on any Node 22 host. On Vercel use MongoDB Atlas and set `STORAGE_DRIVER=s3` (Vercel has no persistent
-disk). Set the **Root Directory** of each Vercel project to `apps/web` or `apps/changelog`.
+disk). Set the **Root Directory** of each Vercel project to `web` or `changelog`.

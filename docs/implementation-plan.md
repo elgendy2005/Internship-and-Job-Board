@@ -4,7 +4,7 @@
 
 | Story | SP | Implementation | Tests |
 |---|---:|---|---|
-| IJB-5 Registration & Login | 5 | `apps/web/src/auth.ts`, `services/auth.ts`, `core/identity.ts`, `/login`, role layouts | unit `identity.test.ts`; integration `auth.test.ts`; BDD `access_control.feature`; E2E steps 1, 2, 3 and the owner check |
+| IJB-5 Registration & Login | 5 | `web/src/auth.ts`, `services/auth.ts`, `core/identity.ts`, `/login`, role layouts | unit `identity.test.ts`; integration `auth.test.ts`; BDD `access_control.feature`; E2E steps 1, 2, 3 and the owner check |
 | IJB-6 Create Internship Posting | 5 | `services/internships.ts#createInternship`, `features/internships/internship-form.tsx`, `/recruiter/internships/new` | unit `schemas.test.ts`; integration `internships.test.ts`; E2E step 2 |
 | IJB-7 Requirements & Deadline | 3 | `core/deadline.ts`, `makeInternshipSchema` | unit `deadline.test.ts`, `schemas.test.ts`; integration |
 | IJB-11 Review Pending Postings | 3 | `listPendingInternships`, `/career-office/pending`, `/career-office/review/[id]`, `/owner/review` | integration; BDD `posting_approval.feature`; E2E step 3 |

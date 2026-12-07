@@ -1,7 +1,7 @@
-import type { InternshipType, Role } from '@ijb/core';
-import { CareerOffice, Company, Internship, User } from '@ijb/db';
-import { endOfDayInZone } from '@ijb/core';
-import { makeContext, type Actor, type ServiceContext } from '@ijb/services';
+import type { InternshipType, Role } from '@ijb/shared';
+import { CareerOffice, Company, Internship, User } from '@ijb/api/database';
+import { endOfDayInZone } from '@ijb/shared';
+import { makeContext, type Actor, type ServiceContext } from '@ijb/api/domain';
 
 export const TZ = 'Africa/Cairo';
 /** A fixed "now" for deterministic deadline tests: 7 Dec 2026, 12:00 Cairo. */

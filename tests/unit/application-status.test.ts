@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowedNextStatuses, assertTransition, canTransition, isTerminal, type ApplicationStatus } from '@ijb/core';
+import { allowedNextStatuses, assertTransition, canTransition, isTerminal, type ApplicationStatus } from '@ijb/shared';
 
 // IJB-25 - Validate Application Status Transitions
 describe('application status state machine (IJB-25)', () => {

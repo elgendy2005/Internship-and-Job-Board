@@ -6,7 +6,7 @@ import {
   postingDeadlineError,
   todayInZone,
   zonedWallTimeToUtc,
-} from '@ijb/core';
+} from '@ijb/shared';
 
 const CAIRO = 'Africa/Cairo';
 

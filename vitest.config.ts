@@ -25,7 +25,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['packages/core/src/**', 'packages/services/src/**'],
+      include: ['shared/src/**', 'api/src/**'],
       reporter: ['text-summary', 'html'],
     },
   },

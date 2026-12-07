@@ -8,15 +8,17 @@
     "node": ">=22"
   },
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "shared",
+    "api",
+    "web",
+    "changelog"
   ],
   "scripts": {
     "dev": "concurrently -k -n web,changelog -c blue,magenta \"npm:dev:web\" \"npm:dev:changelog\"",
     "dev:web": "npm run dev -w @ijb/web",
     "dev:changelog": "npm run dev -w @ijb/changelog",
     "build": "npm run build -w @ijb/web && npm run build -w @ijb/changelog",
-    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @ijb/web && npm run typecheck -w @ijb/changelog",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @ijb/api && npm run typecheck -w @ijb/web && npm run typecheck -w @ijb/changelog",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
@@ -24,11 +26,11 @@
     "test:coverage": "vitest run --coverage",
     "bdd": "node --import tsx ./node_modules/@cucumber/cucumber/bin/cucumber.js --config cucumber.mjs",
     "test:e2e": "playwright test",
-    "bootstrap:owner": "tsx --env-file-if-exists=.env scripts/bootstrap-owner.ts",
-    "seed:demo": "tsx --env-file-if-exists=.env scripts/seed-demo.ts",
-    "changelog:import": "tsx --env-file-if-exists=.env scripts/import-changelog.ts",
+    "bootstrap:owner": "tsx --env-file-if-exists=.env api/scripts/bootstrap-owner.ts",
+    "seed:demo": "tsx --env-file-if-exists=.env api/scripts/seed-demo.ts",
+    "changelog:import": "tsx --env-file-if-exists=.env api/scripts/import-changelog.ts",
     "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts",
-    "db:local": "tsx scripts/dev-db.ts"
+    "db:local": "tsx api/scripts/dev-db.ts"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",

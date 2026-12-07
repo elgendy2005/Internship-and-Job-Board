@@ -1,4 +1,4 @@
-import { Account, Company, User } from '@ijb/db';
+import { Account, Company, User } from '@ijb/api/database';
 import {
   authorizeCompanyEmail,
   bootstrapOwnerByEmail,
@@ -8,7 +8,7 @@ import {
   signInWithIdentity,
   updateSettings,
   type SignInIdentity,
-} from '@ijb/services';
+} from '@ijb/api/domain';
 import { describe, expect, it } from 'vitest';
 import { createCompany, createOffice, createUser, ctxFor } from '../support/fixtures';
 

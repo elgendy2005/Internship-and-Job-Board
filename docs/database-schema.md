@@ -1,6 +1,6 @@
 # Database schema (MongoDB, Mongoose)
 
-All models live in `packages/db/src/models`. Every collection has timestamps unless noted. Large binaries
+All models live in `api/src/database/models`. Every collection has timestamps unless noted. Large binaries
 (screenshots) are **never** stored in MongoDB; only their storage keys and metadata are.
 
 ## users

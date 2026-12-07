@@ -1,4 +1,4 @@
-import { Internship } from '@ijb/db';
+import { Internship } from '@ijb/api/database';
 import {
   createInternship,
   getCompanyInternship,
@@ -8,7 +8,7 @@ import {
   reviewInternship,
   searchInternships,
   updateInternship,
-} from '@ijb/services';
+} from '@ijb/api/domain';
 import { describe, expect, it } from 'vitest';
 import { createCompany, createOffice, createUser, ctxFor, insertInternship, NOW, postingInput, world } from '../support/fixtures';
 

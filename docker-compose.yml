@@ -25,7 +25,7 @@ services:
       ENABLE_TEST_AUTH: 'false'
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       STORAGE_LOCAL_DIR: /data/storage
-      CHANGELOG_PUBLIC_DIR: /app/apps/changelog/public
+      CHANGELOG_PUBLIC_DIR: /app/changelog/public
     ports: ['3000:3000']
     volumes:
       - media:/data/storage

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { can, PERMISSIONS, ROLES } from '@ijb/core';
+import { can, PERMISSIONS, ROLES } from '@ijb/shared';
 
 describe('permissions matrix', () => {
   it('only recruiters create postings and update application statuses', () => {

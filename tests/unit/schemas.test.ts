@@ -6,7 +6,7 @@ import {
   makeInternshipSchema,
   reviewDecisionSchema,
   statusUpdateSchema,
-} from '@ijb/core';
+} from '@ijb/shared';
 
 const OFFICE = '6573a1b2c3d4e5f6a7b8c9d0';
 const clock = { now: new Date('2026-12-07T10:00:00Z'), timeZone: 'Africa/Cairo' };

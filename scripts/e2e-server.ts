@@ -5,7 +5,7 @@
  * the E2E test creates the internship, approval and application through the UI.
  */
 import { spawn } from 'node:child_process';
-import { CareerOffice, Company, connectDb, syncIndexes, User } from '@ijb/db';
+import { CareerOffice, Company, connectDb, syncIndexes, User } from '@ijb/api/database';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
 const PORT = process.env.E2E_PORT ?? '3100';
@@ -34,7 +34,7 @@ await Company.create({
 });
 
 const child = spawn('npx', ['next', 'dev', '--webpack', '--port', PORT], {
-  cwd: 'apps/web',
+  cwd: 'web',
   stdio: 'inherit',
   shell: true,
   env: {
