@@ -11,13 +11,24 @@ const dot: Record<string, string> = {
   OFFER: 'bg-status-offer',
 };
 
+/** Status tints mix the status hue into transparency, so they read well on light and dark cards. */
+const tint: Record<string, string> = {
+  PENDING: 'bg-status-pending/12 text-[color-mix(in_oklch,var(--status-pending)_70%,var(--foreground))] border-status-pending/25',
+  APPROVED: 'bg-status-approved/12 text-[color-mix(in_oklch,var(--status-approved)_70%,var(--foreground))] border-status-approved/25',
+  REJECTED: 'bg-status-rejected/12 text-[color-mix(in_oklch,var(--status-rejected)_75%,var(--foreground))] border-status-rejected/25',
+  APPLIED: 'bg-status-applied/12 text-[color-mix(in_oklch,var(--status-applied)_60%,var(--foreground))] border-status-applied/25',
+  SHORTLISTED: 'bg-status-shortlisted/12 text-[color-mix(in_oklch,var(--status-shortlisted)_70%,var(--foreground))] border-status-shortlisted/25',
+  INTERVIEW: 'bg-status-interview/12 text-[color-mix(in_oklch,var(--status-interview)_70%,var(--foreground))] border-status-interview/25',
+  OFFER: 'bg-status-offer/12 text-[color-mix(in_oklch,var(--status-offer)_70%,var(--foreground))] border-status-offer/25',
+};
+
 export function Badge({ className, children, tone = 'neutral' }: { className?: string; children: React.ReactNode; tone?: 'neutral' | 'accent' | 'warn' | 'danger' | 'success' }) {
   const tones = {
     neutral: 'border-border bg-secondary text-secondary-foreground',
-    accent: 'border-transparent bg-accent text-accent-foreground',
-    warn: 'border-transparent bg-[color-mix(in_oklch,var(--status-pending)_16%,white)] text-[color-mix(in_oklch,var(--status-pending)_60%,black)]',
-    danger: 'border-transparent bg-[color-mix(in_oklch,var(--status-rejected)_12%,white)] text-[color-mix(in_oklch,var(--status-rejected)_80%,black)]',
-    success: 'border-transparent bg-[color-mix(in_oklch,var(--status-approved)_14%,white)] text-[color-mix(in_oklch,var(--status-approved)_65%,black)]',
+    accent: 'border-primary/20 bg-accent text-accent-foreground',
+    warn: tint.PENDING,
+    danger: tint.REJECTED,
+    success: tint.APPROVED,
   } as const;
   return (
     <span className={cn('inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium', tones[tone], className)}>
@@ -32,7 +43,7 @@ export function StatusBadge({ status, className }: { status: InternshipStatus | 
   return (
     <span
       data-status={status}
-      className={cn('inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full border bg-card px-2.5 text-xs font-medium', className)}
+      className={cn('inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium', tint[status] ?? 'bg-secondary', className)}
     >
       <span aria-hidden className={cn('size-1.5 rounded-full', dot[status] ?? 'bg-muted-foreground')} />
       {label}

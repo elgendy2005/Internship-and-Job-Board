@@ -27,6 +27,7 @@ import {
   getPublicInternship,
   getPublicStats,
   getStudentStats,
+  getViewerStates,
   listActiveCareerOffices,
   listActiveCompanyNames,
   listFeaturedInternships,
@@ -118,6 +119,12 @@ export class MeController {
   @ApiOperation({ summary: "Recent events relevant to the caller's role" })
   activity(@Req() req: Request): Promise<ActivityItem[]> {
     return getActivity(ctxOf(req));
+  }
+
+  @Get('internship-states')
+  @ApiOperation({ summary: 'Applied/saved state for up to 100 postings (comma separated ids). Empty unless the caller is a student.' })
+  internshipStates(@Req() req: Request, @Query('ids') ids?: string): Promise<Record<string, InternshipViewerState>> {
+    return getViewerStates(ctxOf(req), (ids ?? '').split(',').map((s) => s.trim()).filter(Boolean));
   }
 
   @Get('stats')

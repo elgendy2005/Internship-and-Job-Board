@@ -1,15 +1,15 @@
-import { LABELS, ROLES, USER_STATUSES, type Role, type UserStatus } from '@ijb/shared';
-import { listUsers } from '@ijb/api/domain';
+import { LABELS, ROLES, USER_STATUSES, type Page, type Role, type UserStatus, type UserView } from '@ijb/shared';
+import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Badge, RoleBadge } from '@/components/app/badges';
 import { PageHeader, Pagination } from '@/components/app/page';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input, Label, NativeSelect } from '@/components/ui/input';
 import { Avatar } from '@/components/ui/misc';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getServiceContext } from '@/lib/session';
-import { formatDate } from '@/lib/utils';
+import { load } from '@/lib/api/server';
+import { formatDate, withParams } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Users' };
 
@@ -18,10 +18,18 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const role = (ROLES as readonly string[]).includes(sp.role ?? '') ? (sp.role as Role) : undefined;
   const status = (USER_STATUSES as readonly string[]).includes(sp.status ?? '') ? (sp.status as UserStatus) : undefined;
   const q = sp.q?.slice(0, 80) || undefined;
-  const page = await listUsers(await getServiceContext(), { q, role, status, page: Number(sp.page) || 1 });
+  const page = await load<Page<UserView>>('/owner/users', { query: { q, role, status, page: sp.page } });
   return (
     <>
-      <PageHeader title="Users" description="Everyone who has signed in. Roles come from trusted authorization, never from self-selection." />
+      <PageHeader
+        title="Users"
+        description="Everyone who has signed in. Roles come from trusted authorization, never from self-selection."
+        actions={
+          <a href={withParams('/api/owner/users', {}, { format: 'csv', q, role, status })} className={buttonVariants({ variant: 'outline' })}>
+            <Download /> Export CSV
+          </a>
+        }
+      />
       <form method="get" className="mb-4 grid gap-3 sm:grid-cols-[1fr_180px_160px_auto] sm:items-end">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="q">Search</Label>
@@ -50,7 +58,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
           Filter
         </Button>
       </form>
-      <div className="rounded-xl border bg-card">
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
         <Table data-testid="users-table">
           <TableHeader>
             <TableRow>

@@ -4,45 +4,92 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens. Light, precise and quiet: a warm-neutral canvas, ink text, and one
- * confident accent (deep teal, for "growth"). Status hues are reserved for status only.
+ * Design tokens (v0.3 "premium" refresh). Crisp neutrals, one indigo-violet brand hue with a
+ * gradient partner, and status colours reserved for status. Every token has a dark twin, and
+ * components only use tokens, so both themes stay consistent.
  */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.002 90);
-  --foreground: oklch(0.2 0.01 260);
+  --radius: 0.75rem;
+  --background: oklch(0.99 0.002 270);
+  --foreground: oklch(0.21 0.02 275);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.47 0.09 180);
-  --primary-foreground: oklch(0.985 0.005 180);
-  --secondary: oklch(0.955 0.004 90);
-  --secondary-foreground: oklch(0.25 0.01 260);
-  --muted: oklch(0.96 0.004 90);
-  --muted-foreground: oklch(0.5 0.012 260);
-  --accent: oklch(0.95 0.025 180);
-  --accent-foreground: oklch(0.33 0.07 180);
-  --destructive: oklch(0.56 0.2 25);
+  --primary: oklch(0.52 0.22 277);
+  --primary-foreground: oklch(0.99 0.005 277);
+  --brand-2: oklch(0.62 0.2 320);
+  --brand-3: oklch(0.72 0.14 220);
+  --secondary: oklch(0.965 0.006 275);
+  --secondary-foreground: oklch(0.27 0.02 275);
+  --muted: oklch(0.965 0.005 275);
+  --muted-foreground: oklch(0.52 0.018 275);
+  --accent: oklch(0.955 0.03 280);
+  --accent-foreground: oklch(0.42 0.17 277);
+  --destructive: oklch(0.58 0.21 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.004 90);
-  --input: oklch(0.89 0.005 90);
-  --ring: oklch(0.6 0.1 180);
-  --sidebar: oklch(0.975 0.003 90);
+  --border: oklch(0.92 0.006 275);
+  --input: oklch(0.9 0.008 275);
+  --ring: oklch(0.6 0.19 277);
+  --sidebar: oklch(0.982 0.004 275);
+  --glow: oklch(0.6 0.22 280 / 0.18);
+  --shadow-color: 250 30% 20%;
 
-  --status-pending: oklch(0.72 0.14 75);
-  --status-approved: oklch(0.6 0.13 155);
-  --status-rejected: oklch(0.58 0.19 25);
-  --status-applied: oklch(0.55 0.02 260);
-  --status-shortlisted: oklch(0.56 0.14 250);
-  --status-interview: oklch(0.55 0.16 295);
-  --status-offer: oklch(0.58 0.13 165);
+  --status-pending: oklch(0.74 0.15 70);
+  --status-approved: oklch(0.63 0.15 155);
+  --status-rejected: oklch(0.6 0.2 25);
+  --status-applied: oklch(0.58 0.03 270);
+  --status-shortlisted: oklch(0.6 0.16 245);
+  --status-interview: oklch(0.58 0.2 295);
+  --status-offer: oklch(0.62 0.15 165);
 
-  --chart-1: oklch(0.47 0.09 180);
-  --chart-2: oklch(0.65 0.12 75);
-  --chart-3: oklch(0.56 0.14 250);
-  --chart-4: oklch(0.55 0.16 295);
-  --chart-5: oklch(0.58 0.19 25);
+  --chart-1: oklch(0.55 0.22 277);
+  --chart-2: oklch(0.66 0.2 320);
+  --chart-3: oklch(0.7 0.14 220);
+  --chart-4: oklch(0.74 0.15 70);
+  --chart-5: oklch(0.63 0.15 155);
+}
+
+.dark {
+  --background: oklch(0.155 0.012 275);
+  --foreground: oklch(0.96 0.006 275);
+  --card: oklch(0.19 0.014 275);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.205 0.016 275);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.68 0.19 278);
+  --primary-foreground: oklch(0.16 0.03 278);
+  --brand-2: oklch(0.72 0.18 320);
+  --brand-3: oklch(0.78 0.12 220);
+  --secondary: oklch(0.235 0.016 275);
+  --secondary-foreground: oklch(0.92 0.008 275);
+  --muted: oklch(0.225 0.014 275);
+  --muted-foreground: oklch(0.7 0.018 275);
+  --accent: oklch(0.27 0.06 280);
+  --accent-foreground: oklch(0.86 0.09 280);
+  --destructive: oklch(0.66 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.28 0.016 275);
+  --input: oklch(0.31 0.018 275);
+  --ring: oklch(0.7 0.17 278);
+  --sidebar: oklch(0.17 0.013 275);
+  --glow: oklch(0.65 0.2 285 / 0.25);
+  --shadow-color: 250 40% 2%;
+
+  --status-pending: oklch(0.8 0.14 75);
+  --status-approved: oklch(0.74 0.15 155);
+  --status-rejected: oklch(0.7 0.18 25);
+  --status-applied: oklch(0.72 0.03 270);
+  --status-shortlisted: oklch(0.74 0.14 245);
+  --status-interview: oklch(0.74 0.16 295);
+  --status-offer: oklch(0.76 0.14 165);
+
+  --chart-1: oklch(0.7 0.19 278);
+  --chart-2: oklch(0.74 0.17 320);
+  --chart-3: oklch(0.78 0.12 220);
+  --chart-4: oklch(0.8 0.14 75);
+  --chart-5: oklch(0.74 0.15 155);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -52,6 +99,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -60,6 +108,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand-2: var(--brand-2);
+  --color-brand-3: var(--brand-3);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -72,6 +122,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
+  --color-glow: var(--glow);
   --color-status-pending: var(--status-pending);
   --color-status-approved: var(--status-approved);
   --color-status-rejected: var(--status-rejected);
@@ -84,6 +135,23 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  @keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate3d(4%, -3%, 0) scale(1.08) rotate(6deg); }
+    100% { transform: translate3d(-3%, 2%, 0) scale(0.98) rotate(-4deg); }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
 }
 
 @layer base {
@@ -93,16 +161,22 @@
   html {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: 'ss01', 'cv11';
   }
   ::selection {
-    background: color-mix(in oklch, var(--primary) 22%, transparent);
+    background: color-mix(in oklch, var(--primary) 26%, transparent);
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+  /* Thin, theme-aware scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
   }
 }
 
@@ -114,12 +188,70 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle grid backdrop used by the landing hero. */
+/* Brand gradient fill and text. */
+@utility bg-brand {
+  background-image: linear-gradient(135deg, var(--primary) 0%, var(--brand-2) 100%);
+}
+@utility text-brand {
+  background-image: linear-gradient(120deg, var(--primary) 10%, var(--brand-2) 55%, var(--brand-3) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Layered soft elevation that works on both themes. */
+@utility shadow-soft {
+  box-shadow:
+    0 1px 1px hsl(var(--shadow-color) / 0.04),
+    0 2px 4px -1px hsl(var(--shadow-color) / 0.05),
+    0 8px 24px -8px hsl(var(--shadow-color) / 0.1);
+}
+@utility shadow-lift {
+  box-shadow:
+    0 1px 1px hsl(var(--shadow-color) / 0.05),
+    0 8px 16px -4px hsl(var(--shadow-color) / 0.1),
+    0 24px 48px -12px hsl(var(--shadow-color) / 0.18);
+}
+
+/* Glass surfaces for sticky headers and floating panels. */
+@utility glass {
+  background-color: color-mix(in oklch, var(--background) 72%, transparent);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+
+/* Backdrops. */
 @utility bg-grid {
   background-image:
-    linear-gradient(to right, color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, color-mix(in oklch, var(--border) 75%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--border) 75%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklch, var(--muted-foreground) 30%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* A hairline gradient border (use on a relative element with rounded corners). */
+@utility ring-gradient {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, color-mix(in oklch, var(--primary) 60%, transparent), transparent 40%, transparent 60%, color-mix(in oklch, var(--brand-2) 55%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+@utility skeleton-shimmer {
+  background: linear-gradient(90deg, var(--secondary) 0%, color-mix(in oklch, var(--secondary) 55%, var(--background)) 50%, var(--secondary) 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -127,6 +259,8 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

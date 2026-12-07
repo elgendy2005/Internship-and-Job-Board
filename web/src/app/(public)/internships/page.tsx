@@ -1,14 +1,12 @@
-import { INTERNSHIP_TYPES, LABELS, WORK_ARRANGEMENTS } from '@ijb/shared';
-import { Application, connectDb } from '@ijb/api/database';
-import { listActiveCompanyNames, searchInternships } from '@ijb/api/domain';
-import { SearchX } from 'lucide-react';
+import { INTERNSHIP_TYPES, LABELS, WORK_ARRANGEMENTS, type InternshipSearchResult, type InternshipViewerState, type NamedOption } from '@ijb/shared';
+import { SearchX, SlidersHorizontal } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EmptyState, Pagination } from '@/components/app/page';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input, Label, NativeSelect } from '@/components/ui/input';
 import { InternshipCard } from '@/features/internships/internship-card';
-import { getActor } from '@/lib/session';
+import { api, getActor } from '@/lib/api/server';
 
 export const metadata: Metadata = { title: 'Browse internships' };
 export const dynamic = 'force-dynamic';
@@ -17,15 +15,18 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function BrowseInternships({ searchParams }: { searchParams: SP }) {
   const raw = await searchParams;
-  await connectDb();
-  const [results, companies, actor] = await Promise.all([searchInternships(raw), listActiveCompanyNames(), getActor()]);
+  const query = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+  const [results, companies, actor] = await Promise.all([
+    api<InternshipSearchResult>('/internships', { query }),
+    api<NamedOption[]>('/companies/active'),
+    getActor(),
+  ]);
   const { params } = results;
 
-  const appliedIds = new Set<string>();
-  if (actor?.role === 'STUDENT' && results.items.length) {
-    const apps = await Application.find({ studentId: actor.id, internshipId: { $in: results.items.map((i) => i.id) } }, { internshipId: 1 }).lean();
-    for (const a of apps) appliedIds.add(String(a.internshipId));
-  }
+  const states: Record<string, InternshipViewerState> =
+    actor?.role === 'STUDENT' && results.items.length
+      ? await api<Record<string, InternshipViewerState>>('/me/internship-states', { query: { ids: results.items.map((i) => i.id).join(',') } }).catch(() => ({}))
+      : {};
 
   const current: Record<string, string | undefined> = {
     q: params.q,
@@ -39,13 +40,21 @@ export default async function BrowseInternships({ searchParams }: { searchParams
   const hasFilters = Object.values(current).some(Boolean);
 
   return (
-    <div className="container-page py-10">
-      <div className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight">Internships</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">Every listing below has been approved by a university Career Office.</p>
+    <div className="relative">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-accent/60 to-transparent" />
+      <div className="container-page py-12">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Career Office approved</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight">Internships</h1>
+          <p className="mt-2 text-muted-foreground">Every listing below has been approved by a university Career Office.</p>
+        </div>
+        <p className="rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground shadow-soft tabular">
+          <span className="font-semibold text-foreground">{results.total}</span> result{results.total === 1 ? '' : 's'}
+        </p>
       </div>
 
-      <form method="get" role="search" aria-label="Filter internships" className="mb-8 grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-6">
+      <form method="get" role="search" aria-label="Filter internships" className="mb-10 grid gap-3 rounded-2xl border bg-card/90 p-4 shadow-soft backdrop-blur md:grid-cols-6">
         <div className="md:col-span-2">
           <Label htmlFor="q" className="sr-only">
             Keyword
@@ -119,15 +128,22 @@ export default async function BrowseInternships({ searchParams }: { searchParams
               Clear
             </Link>
           ) : null}
-          <Button type="submit">Apply filters</Button>
+          <Button type="submit" variant="brand">
+            <SlidersHorizontal /> Apply filters
+          </Button>
         </div>
       </form>
 
       {results.items.length ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {results.items.map((i) => (
-              <InternshipCard key={i.id} internship={i} appliedStatus={appliedIds.has(i.id) ? 'APPLIED' : null} />
+              <InternshipCard
+                key={i.id}
+                internship={i}
+                appliedStatus={states[i.id]?.application?.status ?? null}
+                saved={actor?.role === 'STUDENT' ? (states[i.id]?.saved ?? false) : undefined}
+              />
             ))}
           </div>
           <Pagination page={results.page} pageCount={results.pageCount} total={results.total} path="/internships" params={current} />
@@ -146,6 +162,7 @@ export default async function BrowseInternships({ searchParams }: { searchParams
           }
         />
       )}
+      </div>
     </div>
   );
 }

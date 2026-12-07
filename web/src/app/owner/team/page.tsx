@@ -1,14 +1,13 @@
-import { listTeamMembers } from '@ijb/api/domain';
+import type { TeamMemberView } from '@ijb/shared';
 import type { Metadata } from 'next';
 import { EmptyState, PageHeader, Section } from '@/components/app/page';
 import { TeamMemberForm } from '@/features/changelog/entry-controls';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 
 export const metadata: Metadata = { title: 'Team members' };
 
 export default async function Team() {
-  await getServiceContext();
-  const members = await listTeamMembers();
+  const members = await load<TeamMemberView[]>('/owner/journey/team');
   return (
     <>
       <PageHeader title="Team members" description="Shown on the Development Journey site. Record Scrum role rotation with the sprint it took effect." />

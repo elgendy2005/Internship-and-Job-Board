@@ -1,4 +1,4 @@
-import { listCompanies } from '@ijb/api/domain';
+import type { CompanyListItem, Page } from '@ijb/shared';
 import { Building2 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -9,14 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CompanyMark } from '@/features/internships/internship-card';
 import { CreateOrgDialog } from '@/features/owner/org-forms';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 
 export const metadata: Metadata = { title: 'Companies' };
 
 export default async function Companies({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const sp = await searchParams;
   const q = sp.q?.slice(0, 80) || undefined;
-  const page = await listCompanies(await getServiceContext(), { q, page: Number(sp.page) || 1 });
+  const page = await load<Page<CompanyListItem>>('/owner/companies', { query: { q, page: sp.page } });
   return (
     <>
       <PageHeader title="Companies" description="Registered companies and the recruiter emails authorized to post for them." actions={<CreateOrgDialog kind="company" />} />
@@ -27,7 +27,7 @@ export default async function Companies({ searchParams }: { searchParams: Promis
         </Button>
       </form>
       {page.items.length ? (
-        <div className="rounded-xl border bg-card">
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
           <Table data-testid="companies-table">
             <TableHeader>
               <TableRow>

@@ -3,11 +3,11 @@ import { loadEnvConfig } from '@next/env';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
-// Monorepo: a single .env at the repository root serves both apps.
+// Local development: one .env at the repository root serves every project. The web app only
+// reads the API location and public URLs from it; it never holds database or OAuth secrets.
 const repoRoot = path.resolve(process.cwd(), '..');
 loadEnvConfig(repoRoot, process.env.NODE_ENV !== 'production', console, true);
-process.env.STORAGE_LOCAL_DIR = path.resolve(repoRoot, process.env.STORAGE_LOCAL_DIR || './storage');
-process.env.CHANGELOG_PUBLIC_DIR ??= path.resolve(repoRoot, 'changelog/public');
+const apiOrigin = new URL(process.env.API_INTERNAL_URL || 'http://localhost:4000').origin;
 
 const isDev = process.env.NODE_ENV !== 'production';
 const changelogOrigin = (() => {
@@ -28,8 +28,7 @@ const csp = [
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",
-  // Google sign-in redirects through accounts.google.com after the sign-in form POST.
-  "form-action 'self' https://accounts.google.com",
+  "form-action 'self'",
 ].join('; ');
 
 const securityHeaders = [
@@ -48,8 +47,7 @@ const config: NextConfig = {
   outputFileTracingRoot: repoRoot,
   poweredByHeader: false,
   devIndicators: false,
-  transpilePackages: ['@ijb/shared', '@ijb/api'],
-  serverExternalPackages: ['mongoose', 'mongodb', 'sharp'],
+  transpilePackages: ['@ijb/shared'],
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'lh3.googleusercontent.com' }],
   },
@@ -58,6 +56,13 @@ const config: NextConfig = {
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
+  },
+  /**
+   * The browser talks to the API through this same-origin proxy: OAuth redirects and the
+   * session cookie, media, CSV exports and the activity feed. Server code calls the API directly.
+   */
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${apiOrigin}/api/:path*` }];
   },
 };
 

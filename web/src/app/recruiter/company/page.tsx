@@ -1,14 +1,14 @@
-import { getOwnCompany } from '@ijb/api/domain';
+import type { OwnCompany } from '@ijb/shared';
 import type { Metadata } from 'next';
 import { Badge } from '@/components/app/badges';
 import { DefinitionList, PageHeader, Section } from '@/components/app/page';
 import { CompanyMark } from '@/features/internships/internship-card';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 
 export const metadata: Metadata = { title: 'Company profile' };
 
 export default async function CompanyProfile() {
-  const { company, recruiters } = await getOwnCompany(await getServiceContext());
+  const { company, recruiters } = await load<OwnCompany>('/recruiter/company');
   return (
     <>
       <PageHeader title="Company profile" description="Managed by the platform owner. Contact them to change details or to add recruiters." />

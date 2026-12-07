@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import { Toaster } from 'sonner';
+import { ThemeProvider } from '@/components/theme/theme-provider';
 import { dirFor } from '@/i18n/config';
 import './globals.css';
 
@@ -14,15 +15,24 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: '#fafaf9', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fcfcfe' },
+    { media: '(prefers-color-scheme: dark)', color: '#16161f' },
+  ],
+};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} dir={dirFor(locale)} className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang={locale} dir={dirFor(locale)} className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh font-sans">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
-        <Toaster position="bottom-right" richColors closeButton toastOptions={{ classNames: { toast: 'font-sans' } }} />
+        <ThemeProvider>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+          <Toaster position="bottom-right" richColors closeButton theme="system" toastOptions={{ classNames: { toast: 'font-sans rounded-xl' } }} />
+        </ThemeProvider>
       </body>
     </html>
   );

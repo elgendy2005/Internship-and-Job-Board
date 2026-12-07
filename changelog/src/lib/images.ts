@@ -1,12 +1,19 @@
-import type { ChangelogImageView } from '@ijb/api/domain';
+import type { ChangelogImageView } from '@ijb/shared';
 
-/** Public URL of a published image: committed files are static, uploads go through /media (publish-checked). */
+const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+
+/** The file name a download gets, e.g. IJB-5-google-oauth-after.png. */
+export function fileNameFor(image: Pick<ChangelogImageView, 'downloadName' | 'mime'>): string {
+  return `${image.downloadName}.${EXT[image.mime] ?? 'png'}`;
+}
+
+/** Public URL of a published image: committed files are static; uploads are served by the API only while published. */
 export function imageSrc(img: Pick<ChangelogImageView, 'key' | 'origin'>): string {
-  return img.origin === 'public' ? `/${img.key}` : `/media/${img.key}`;
+  return img.origin === 'public' ? `/${img.key}` : `/api/journey/media/${img.key}`;
 }
 
 export function downloadHref(slug: string, imageId: string) {
-  return `/api/download/image/${slug}/${imageId}`;
+  return `/api/journey/download/image/${slug}/${imageId}`;
 }
 
 /** Pair before/after images. A pair is: same pairId, or the first "before" with the first "after"/"final". */

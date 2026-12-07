@@ -1,5 +1,5 @@
 import { LABELS } from '@ijb/shared';
-import type { ReviewEventView } from '@ijb/api/domain';
+import type { ReviewEventView } from '@ijb/shared';
 import { cn, formatDateTime } from '@/lib/utils';
 
 const LABEL: Record<ReviewEventView['decision'], string> = {

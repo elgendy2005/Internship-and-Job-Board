@@ -1,5 +1,5 @@
 import { LABELS } from '@ijb/shared';
-import type { InternshipView } from '@ijb/api/domain';
+import type { InternshipView } from '@ijb/shared';
 import { Building2, CalendarClock, Clock, ExternalLink, Globe, MapPin, Users, Wallet } from 'lucide-react';
 import { formatCalendarDate } from '@/lib/utils';
 import { CompanyMark } from './internship-card';
@@ -24,12 +24,12 @@ export function InternshipDetails({ internship, headingLevel = 'h1' }: { interns
   return (
     <article className="flex flex-col gap-8">
       <header className="flex items-start gap-4">
-        <CompanyMark name={internship.company.name} logoUrl={internship.company.logoUrl} className="size-14 text-lg" />
+        <CompanyMark name={internship.company.name} logoUrl={internship.company.logoUrl} className="size-16 rounded-2xl text-xl" />
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">
             {internship.company.name} · {LABELS.internshipType[internship.type]}
           </p>
-          <Heading className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{internship.title}</Heading>
+          <Heading className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-[34px] sm:leading-tight">{internship.title}</Heading>
           {internship.company.website ? (
             <a href={internship.company.website} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1 text-[13px] text-primary hover:underline">
               <Globe className="size-3.5" /> Company website
@@ -38,11 +38,14 @@ export function InternshipDetails({ internship, headingLevel = 'h1' }: { interns
         </div>
       </header>
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {facts.map(({ icon: Icon, label, value }) => (
-          <div key={label} className="bg-card p-4">
-            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Icon className="size-3.5" /> {label}
+          <div key={label} className="rounded-xl border bg-card p-4 shadow-soft">
+            <dt className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="flex size-6 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                <Icon className="size-3.5" />
+              </span>
+              {label}
             </dt>
             <dd className="mt-1.5 text-sm font-medium">{value}</dd>
           </div>
@@ -50,15 +53,15 @@ export function InternshipDetails({ internship, headingLevel = 'h1' }: { interns
       </dl>
 
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">About the role</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">About the role</h2>
         <div className="mt-3 whitespace-pre-line text-[15px] leading-relaxed">{internship.description}</div>
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Skills</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Skills</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
           {internship.skills.map((s) => (
-            <li key={s} className="rounded-md border bg-card px-2.5 py-1 text-sm">
+            <li key={s} className="rounded-lg border bg-card px-3 py-1.5 text-sm shadow-xs">
               {s}
             </li>
           ))}
@@ -66,7 +69,7 @@ export function InternshipDetails({ internship, headingLevel = 'h1' }: { interns
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Qualifications</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Qualifications</h2>
         <ul className="mt-3 list-disc space-y-1.5 ps-5 text-[15px]">
           {internship.qualifications.map((q) => (
             <li key={q}>{q}</li>
@@ -76,14 +79,14 @@ export function InternshipDetails({ internship, headingLevel = 'h1' }: { interns
 
       {internship.requirements ? (
         <section>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Requirements</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Requirements</h2>
           <div className="mt-3 whitespace-pre-line text-[15px] leading-relaxed">{internship.requirements}</div>
         </section>
       ) : null}
 
       {internship.links.length ? (
         <section>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">More information</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">More information</h2>
           <ul className="mt-3 flex flex-col gap-2">
             {internship.links.map((l) => (
               <li key={l.url}>

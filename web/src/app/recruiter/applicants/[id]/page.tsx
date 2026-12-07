@@ -1,20 +1,15 @@
-import { isDomainError } from '@ijb/shared';
-import { getCompanyApplication } from '@ijb/api/domain';
+import type { ApplicationView } from '@ijb/shared';
 import { ExternalLink } from 'lucide-react';
-import { notFound } from 'next/navigation';
 import { Badge, StatusBadge } from '@/components/app/badges';
 import { DefinitionList, PageHeader, Section } from '@/components/app/page';
 import { StatusPanel } from '@/features/applications/status-panel';
 import { StatusStepper, StatusTimeline } from '@/features/applications/timeline';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatDateTime } from '@/lib/utils';
 
 export default async function ApplicantDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const app = await getCompanyApplication(await getServiceContext(), id).catch((e) => {
-    if (isDomainError(e) && e.code === 'NOT_FOUND') notFound();
-    throw e;
-  });
+  const app = await load<ApplicationView>(`/recruiter/applications/${encodeURIComponent(id)}`);
   return (
     <>
       <PageHeader

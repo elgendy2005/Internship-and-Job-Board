@@ -59,7 +59,7 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-2 md:items-end">
           <span>SET 312 Agile Software Engineering · Group 2 · Project 8</span>
-          <a className="hover:text-paper" href="/api/download/all">
+          <a className="hover:text-paper" href="/api/journey/download/all">
             Download the complete screenshot archive (.zip)
           </a>
         </div>

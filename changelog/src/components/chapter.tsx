@@ -1,6 +1,6 @@
 import { storyById } from '@ijb/shared';
-import { fileNameFor, type ChangelogEntryView } from '@ijb/api/domain';
-import { comparisonPairs, downloadHref, imageSrc } from '@/lib/images';
+import type { ChangelogEntryView } from '@ijb/shared';
+import { comparisonPairs, downloadHref, fileNameFor, imageSrc } from '@/lib/images';
 import { formatCalendarDate, pad2 } from '@/lib/utils';
 import { Reveal } from './motion';
 import { ScreenshotStage, type StageImage } from './screenshot-stage';
@@ -64,8 +64,8 @@ export function Chapter({ entry }: { entry: ChangelogEntryView }) {
           <ScreenshotStage
             pairs={pairs.map((p) => ({ id: p.id, before: toStage(entry, p.before), after: toStage(entry, p.after) }))}
             images={rest.map((i) => toStage(entry, i))}
-            chapterZip={`/api/download/entry/${entry.slug}`}
-            pairZipBase={`/api/download/pair/${entry.slug}`}
+            chapterZip={`/api/journey/download/entry/${entry.slug}`}
+            pairZipBase={`/api/journey/download/pair/${entry.slug}`}
           />
         </Reveal>
       ) : null}

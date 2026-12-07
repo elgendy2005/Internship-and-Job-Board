@@ -1,67 +1,59 @@
 'use server';
 
-import {
-  authorizeCareerOfficeEmail,
-  authorizeCompanyEmail,
-  changeUserRole,
-  consumeRateLimit,
-  createCareerOffice,
-  createCompany,
-  RATE_LIMITS,
-  revokeCareerOfficeEmail,
-  revokeCompanyEmail,
-  setCareerOfficeStatus,
-  setCompanyStatus,
-  setUserStatus,
-  updateCareerOffice,
-  updateCompany,
-  updateSettings,
-  type ServiceContext,
-} from '@ijb/api/domain';
+import type { CareerOfficeView, CompanyView } from '@ijb/shared';
 import { revalidatePath } from 'next/cache';
 import { runAction, type ActionResult } from '@/lib/actions';
+import { api, type ApiInit } from '@/lib/api/server';
 
-/** Every owner mutation is rate limited per actor, on top of the service's own authorization. */
-async function owner<T>(fn: (ctx: ServiceContext) => Promise<T>, paths: string[], message: string): Promise<ActionResult<T>> {
-  const r = await runAction(async (ctx) => {
-    if (ctx.actor) await consumeRateLimit('owner', ctx.actor.id, RATE_LIMITS.adminMutation);
-    return fn(ctx);
-  }, message);
+/** Owner mutations: the API authorizes and rate limits every one of them. */
+async function owner<T>(path: string, init: ApiInit, paths: string[], message: string): Promise<ActionResult<T>> {
+  const r = await runAction(() => api<T>(path, init), message);
   if (r.ok) for (const p of paths) revalidatePath(p);
   return r;
 }
 
 const strip = <T,>(r: ActionResult<T>) => (r.ok ? ({ ok: true as const, message: r.message } as const) : r);
+const enc = encodeURIComponent;
 
 export async function createCompanyAction(input: unknown) {
-  const r = await owner((ctx) => createCompany(ctx, input), ['/owner/companies'], 'Company registered');
+  const r = await owner<CompanyView>('/owner/companies', { method: 'POST', body: input }, ['/owner/companies'], 'Company registered');
   return r.ok ? { ok: true as const, id: r.data!.id } : r;
 }
 export const updateCompanyAction = async (id: string, input: unknown) =>
-  strip(await owner((ctx) => updateCompany(ctx, id, input), [`/owner/companies/${id}`], 'Company updated'));
+  strip(await owner(`/owner/companies/${enc(id)}`, { method: 'PATCH', body: input }, [`/owner/companies/${id}`], 'Company updated'));
 export const setCompanyStatusAction = async (id: string, status: 'ACTIVE' | 'INACTIVE') =>
-  strip(await owner((ctx) => setCompanyStatus(ctx, { id, status }), [`/owner/companies/${id}`, '/owner/companies'], status === 'ACTIVE' ? 'Company reactivated' : 'Company suspended'));
+  strip(
+    await owner(`/owner/companies/${enc(id)}/status`, { method: 'PATCH', body: { status } }, [`/owner/companies/${id}`, '/owner/companies'],
+      status === 'ACTIVE' ? 'Company reactivated' : 'Company suspended'),
+  );
 export const authorizeCompanyEmailAction = async (id: string, email: string) =>
-  strip(await owner((ctx) => authorizeCompanyEmail(ctx, id, { email }), [`/owner/companies/${id}`], 'Email authorized'));
+  strip(await owner(`/owner/companies/${enc(id)}/emails`, { method: 'POST', body: { email } }, [`/owner/companies/${id}`], 'Email authorized'));
 export const revokeCompanyEmailAction = async (id: string, email: string) =>
-  strip(await owner((ctx) => revokeCompanyEmail(ctx, id, { email }), [`/owner/companies/${id}`], 'Access revoked'));
+  strip(await owner(`/owner/companies/${enc(id)}/emails/revoke`, { method: 'POST', body: { email } }, [`/owner/companies/${id}`], 'Access revoked'));
 
 export async function createCareerOfficeAction(input: unknown) {
-  const r = await owner((ctx) => createCareerOffice(ctx, input), ['/owner/career-offices'], 'Career office created');
+  const r = await owner<CareerOfficeView>('/owner/career-offices', { method: 'POST', body: input }, ['/owner/career-offices'], 'Career office created');
   return r.ok ? { ok: true as const, id: r.data!.id } : r;
 }
 export const updateCareerOfficeAction = async (id: string, input: unknown) =>
-  strip(await owner((ctx) => updateCareerOffice(ctx, id, input), [`/owner/career-offices/${id}`], 'Career office updated'));
+  strip(await owner(`/owner/career-offices/${enc(id)}`, { method: 'PATCH', body: input }, [`/owner/career-offices/${id}`], 'Career office updated'));
 export const setCareerOfficeStatusAction = async (id: string, status: 'ACTIVE' | 'INACTIVE') =>
-  strip(await owner((ctx) => setCareerOfficeStatus(ctx, { id, status }), [`/owner/career-offices/${id}`, '/owner/career-offices'], status === 'ACTIVE' ? 'Office activated' : 'Office deactivated'));
+  strip(
+    await owner(`/owner/career-offices/${enc(id)}/status`, { method: 'PATCH', body: { status } }, [`/owner/career-offices/${id}`, '/owner/career-offices'],
+      status === 'ACTIVE' ? 'Office activated' : 'Office deactivated'),
+  );
 export const authorizeOfficeEmailAction = async (id: string, email: string) =>
-  strip(await owner((ctx) => authorizeCareerOfficeEmail(ctx, id, { email }), [`/owner/career-offices/${id}`], 'Administrator assigned'));
+  strip(await owner(`/owner/career-offices/${enc(id)}/emails`, { method: 'POST', body: { email } }, [`/owner/career-offices/${id}`], 'Administrator assigned'));
 export const revokeOfficeEmailAction = async (id: string, email: string) =>
-  strip(await owner((ctx) => revokeCareerOfficeEmail(ctx, id, { email }), [`/owner/career-offices/${id}`], 'Administrator removed'));
+  strip(await owner(`/owner/career-offices/${enc(id)}/emails/revoke`, { method: 'POST', body: { email } }, [`/owner/career-offices/${id}`], 'Administrator removed'));
 
-export const changeUserRoleAction = async (input: unknown) =>
-  strip(await owner((ctx) => changeUserRole(ctx, input), ['/owner/users'], 'Role updated'));
+export const changeUserRoleAction = async (input: { userId?: string } & Record<string, unknown>) =>
+  strip(await owner(`/owner/users/${enc(String(input.userId ?? ''))}/role`, { method: 'PATCH', body: input }, ['/owner/users', `/owner/users/${input.userId}`], 'Role updated'));
 export const setUserStatusAction = async (input: { userId: string; status: 'ACTIVE' | 'SUSPENDED'; reason?: string }) =>
-  strip(await owner((ctx) => setUserStatus(ctx, input), ['/owner/users', `/owner/users/${input.userId}`], input.status === 'ACTIVE' ? 'Account reactivated' : 'Account suspended'));
+  strip(
+    await owner(`/owner/users/${enc(input.userId)}/status`, { method: 'PATCH', body: input }, ['/owner/users', `/owner/users/${input.userId}`],
+      input.status === 'ACTIVE' ? 'Account reactivated' : 'Account suspended'),
+  );
 
-export const updateSettingsAction = async (input: unknown) => strip(await owner((ctx) => updateSettings(ctx, input), ['/owner/settings'], 'Settings saved'));
+export const updateSettingsAction = async (input: unknown) =>
+  strip(await owner('/owner/settings', { method: 'PUT', body: input }, ['/owner/settings'], 'Settings saved'));

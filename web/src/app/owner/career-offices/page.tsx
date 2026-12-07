@@ -1,4 +1,4 @@
-import { listCareerOffices } from '@ijb/api/domain';
+import type { CareerOfficeListItem, Page } from '@ijb/shared';
 import { GraduationCap } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -6,19 +6,19 @@ import { Badge } from '@/components/app/badges';
 import { EmptyState, PageHeader, Pagination } from '@/components/app/page';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CreateOrgDialog } from '@/features/owner/org-forms';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatDate } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Career offices' };
 
 export default async function CareerOffices({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const sp = await searchParams;
-  const page = await listCareerOffices(await getServiceContext(), { page: Number(sp.page) || 1 });
+  const page = await load<Page<CareerOfficeListItem>>('/owner/career-offices', { query: { page: sp.page } });
   return (
     <>
       <PageHeader title="Career offices" description="Offices that review internship postings, and their administrators." actions={<CreateOrgDialog kind="office" />} />
       {page.items.length ? (
-        <div className="rounded-xl border bg-card">
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
           <Table data-testid="offices-table">
             <TableHeader>
               <TableRow>

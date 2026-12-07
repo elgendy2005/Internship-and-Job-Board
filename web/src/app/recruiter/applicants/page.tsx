@@ -1,31 +1,41 @@
-import { APPLICATION_STATUSES, LABELS, type ApplicationStatus } from '@ijb/shared';
-import { listCompanyApplications, listCompanyInternships } from '@ijb/api/domain';
-import { ExternalLink, UsersRound } from 'lucide-react';
+import { APPLICATION_STATUSES, LABELS, type ApplicationStatus, type ApplicationView, type InternshipView, type Page } from '@ijb/shared';
+import { Download, ExternalLink, UsersRound } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Badge, StatusBadge } from '@/components/app/badges';
 import { EmptyState, PageHeader, Pagination } from '@/components/app/page';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Label, NativeSelect } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getServiceContext } from '@/lib/session';
-import { formatDate } from '@/lib/utils';
+import { load } from '@/lib/api/server';
+import { formatDate, withParams } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Applicants' };
 
 export default async function Applicants({ searchParams }: { searchParams: Promise<{ internship?: string; status?: string; page?: string }> }) {
   const sp = await searchParams;
-  const ctx = await getServiceContext();
   const status = (APPLICATION_STATUSES as readonly string[]).includes(sp.status ?? '') ? (sp.status as ApplicationStatus) : undefined;
   const internshipId = sp.internship && /^[a-f0-9]{24}$/i.test(sp.internship) ? sp.internship : undefined;
   const [apps, internships] = await Promise.all([
-    listCompanyApplications(ctx, { internshipId, status, page: Number(sp.page) || 1 }),
-    listCompanyInternships(ctx, { page: 1 }),
+    load<Page<ApplicationView>>('/recruiter/applications', { query: { internshipId, status, page: sp.page } }),
+    load<Page<InternshipView>>('/recruiter/internships'),
   ]);
   return (
     <>
-      <PageHeader title="Applicants" description="Applications to your company's internships. Only your company can see them." />
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-3">
+      <PageHeader
+        title="Applicants"
+        description="Applications to your company's internships. Only your company can see them."
+        actions={
+          <a
+            href={withParams('/api/recruiter/applications', {}, { format: 'csv', internshipId, status })}
+            className={buttonVariants({ variant: 'outline' })}
+            data-testid="export-csv"
+          >
+            <Download /> Export CSV
+          </a>
+        }
+      />
+      <form method="get" className="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4 shadow-soft">
         <div className="flex min-w-56 flex-col gap-1.5">
           <Label htmlFor="internship">Internship</Label>
           <NativeSelect id="internship" name="internship" defaultValue={internshipId ?? ''}>
@@ -53,7 +63,7 @@ export default async function Applicants({ searchParams }: { searchParams: Promi
         </Button>
       </form>
       {apps.items.length ? (
-        <div className="rounded-xl border bg-card">
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
           <Table data-testid="applicants-table">
             <TableHeader>
               <TableRow>

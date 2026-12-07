@@ -4,7 +4,7 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { IMAGE_TYPES, type ImageType } from '@ijb/shared';
-import type { ChangelogImageView } from '@ijb/api/domain';
+import type { ChangelogImageView } from '@ijb/shared';
 import { GripVertical, ImagePlus, Loader2, Save, Trash2, UploadCloud } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
@@ -19,7 +19,7 @@ const ACCEPT = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX = 8 * 1024 * 1024;
 
 export function imageSrc(img: Pick<ChangelogImageView, 'key' | 'origin'>, changelogUrl: string) {
-  return img.origin === 'public' ? `${changelogUrl}/${img.key}` : `/api/owner/media/${img.key}`;
+  return img.origin === 'public' ? `${changelogUrl}/${img.key}` : `/api/owner/journey/media/${img.key}`;
 }
 
 /** Drag-and-drop upload, reorder, caption/type/pair editing and deletion of entry screenshots. */

@@ -1,16 +1,17 @@
 import { HOME_BY_ROLE } from '@ijb/shared';
-import { AlertCircle, FlaskConical } from 'lucide-react';
+import { AlertCircle, BadgeCheck, Building2, FlaskConical, GraduationCap, ShieldCheck, UserRound } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { providerAvailability } from '@/auth';
 import { Logo } from '@/components/app/logo';
-import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/theme/theme-toggle';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
-import { signInWithGoogle, signInWithTestAccount } from '@/features/auth/actions';
+import { signInWithTestAccount } from '@/features/auth/actions';
+import { getActor, getProviders } from '@/lib/api/server';
 import { TEST_EMAIL_DOMAIN } from '@/lib/env';
-import { getActor } from '@/lib/session';
+import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Sign in' };
 export const dynamic = 'force-dynamic';
@@ -28,42 +29,58 @@ function GoogleGlyph() {
   );
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; callbackUrl?: string; code?: string }> }) {
+const ACCESS = [
+  { icon: UserRound, title: 'Students', body: 'Any Google account can browse, apply and track applications.' },
+  { icon: Building2, title: 'Recruiters', body: 'The Owner authorizes company email addresses. Sign in with that address.' },
+  { icon: GraduationCap, title: 'Career Office', body: 'Administrators are assigned by the Owner, office by office.' },
+];
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; callbackUrl?: string }> }) {
   const sp = await searchParams;
   const actor = await getActor();
   if (actor) redirect(HOME_BY_ROLE[actor.role]);
-  const t = await getTranslations('auth');
-  const available = providerAvailability();
+  const [t, available] = await Promise.all([getTranslations('auth'), getProviders()]);
   const errorKey = sp.error ? (KNOWN_ERRORS.includes(sp.error) ? sp.error : 'default') : null;
   const callbackUrl = sp.callbackUrl?.startsWith('/') && !sp.callbackUrl.startsWith('//') ? sp.callbackUrl : '/dashboard';
+  const googleHref = `/api/auth/signin/google?callbackUrl=${encodeURIComponent(callbackUrl)}`;
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
-      <div className="flex flex-col justify-between p-6 sm:p-10">
-        <Link href="/" aria-label="Home">
-          <Logo />
-        </Link>
-        <div className="mx-auto w-full max-w-sm py-12">
-          <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('subtitle')}</p>
+    <main className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
+      <div className="relative flex flex-col justify-between p-6 sm:p-10">
+        <div className="flex items-center justify-between">
+          <Link href="/" aria-label="Home">
+            <Logo />
+          </Link>
+          <ThemeToggle />
+        </div>
+        <div className="mx-auto w-full max-w-sm py-12 animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
+          <h1 className="text-3xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t('subtitle')}</p>
 
           {errorKey ? (
-            <div role="alert" className="mt-6 flex gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive" data-testid="login-error">
+            <div role="alert" className="mt-6 flex gap-2.5 rounded-xl border border-destructive/30 bg-destructive/8 p-3 text-sm text-destructive" data-testid="login-error">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
               <span>{t(`errors.${errorKey}`)}</span>
             </div>
           ) : null}
 
-          <form action={signInWithGoogle} className="mt-8">
-            <input type="hidden" name="callbackUrl" value={callbackUrl} />
-            <Button type="submit" variant="outline" size="lg" className="w-full gap-3" disabled={!available.google}>
-              <GoogleGlyph /> {t('google')}
-            </Button>
-            {!available.google ? <p className="mt-2 text-xs text-muted-foreground">{t('notConfigured')}</p> : null}
-          </form>
+          <div className="mt-8">
+            {available.google ? (
+              <a href={googleHref} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'w-full gap-3 shadow-soft')} data-testid="google-sign-in">
+                <GoogleGlyph /> {t('google')}
+              </a>
+            ) : (
+              <>
+                <Button variant="outline" size="lg" className="w-full gap-3" disabled>
+                  <GoogleGlyph /> {t('google')}
+                </Button>
+                <p className="mt-2 text-xs text-muted-foreground">{t('notConfigured')}</p>
+              </>
+            )}
+          </div>
 
           {available.testLogin ? (
-            <details className="mt-8 rounded-lg border border-dashed p-4" open={!available.google}>
+            <details className="mt-8 rounded-2xl border border-dashed bg-card/60 p-4" open={!available.google}>
               <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium">
                 <FlaskConical className="size-4 text-status-pending" /> {t('testLogin')}
               </summary>
@@ -88,26 +105,38 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </details>
           ) : null}
         </div>
-        <p className="text-xs text-muted-foreground">
-          By continuing you agree that the platform stores your name, email and application data to operate the service.
-        </p>
+        <p className="text-xs text-muted-foreground">By continuing you agree that the platform stores your name, email and application data to operate the service.</p>
       </div>
-      <div className="relative hidden overflow-hidden border-s bg-foreground text-background lg:block">
-        <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]" />
-        <div className="relative flex h-full flex-col justify-end p-12">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-background/50">How access works</p>
-          <ul className="mt-6 space-y-5 text-[15px] leading-relaxed text-background/85">
-            <li>
-              <span className="font-semibold text-background">Students</span>: any Google account can browse, apply and track applications.
-            </li>
-            <li>
-              <span className="font-semibold text-background">Recruiters</span>: the Owner authorizes company email addresses. Sign in with that address.
-            </li>
-            <li>
-              <span className="font-semibold text-background">Career Office</span>: administrators are assigned by the Owner, office by office.
-            </li>
-            <li className="text-background/60">Nobody can pick a privileged role for themselves. Roles are checked on the server on every request.</li>
-          </ul>
+
+      <div className="relative hidden overflow-hidden bg-[oklch(0.17_0.04_278)] text-white lg:block">
+        <div aria-hidden className="absolute inset-0">
+          <div className="absolute -top-32 -left-24 size-[520px] animate-aurora rounded-full bg-[oklch(0.55_0.24_277)] opacity-60 blur-[120px]" />
+          <div className="absolute bottom-[-120px] right-[-80px] size-[480px] animate-aurora rounded-full bg-[oklch(0.62_0.22_320)] opacity-50 blur-[120px] [animation-delay:-7s]" />
+          <div className="bg-grid absolute inset-0 opacity-[0.12] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+        </div>
+        <div className="relative flex h-full flex-col justify-between p-12">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs backdrop-blur">
+            <BadgeCheck className="size-3.5" /> Career Office-approved internships
+          </div>
+          <div>
+            <p className="max-w-md text-3xl font-semibold leading-tight tracking-tight text-balance">One sign-in. The right workspace for your role.</p>
+            <ul className="mt-8 space-y-3">
+              {ACCESS.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="flex gap-3.5 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-md">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/12">
+                    <Icon className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold">{title}</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-white/70">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 flex items-center gap-2 text-sm text-white/60">
+              <ShieldCheck className="size-4" /> Nobody can pick a privileged role for themselves. The API checks roles on every request.
+            </p>
+          </div>
         </div>
       </div>
     </main>

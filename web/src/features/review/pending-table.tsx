@@ -1,4 +1,4 @@
-import type { InternshipView } from '@ijb/api/domain';
+import type { InternshipView } from '@ijb/shared';
 import Link from 'next/link';
 import { StatusBadge } from '@/components/app/badges';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -6,7 +6,7 @@ import { formatCalendarDate, relativeTime } from '@/lib/utils';
 
 export function ReviewTable({ items, hrefBase, showDecision = false }: { items: InternshipView[]; hrefBase: string; showDecision?: boolean }) {
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
       <Table data-testid="review-table">
         <TableHeader>
           <TableRow>

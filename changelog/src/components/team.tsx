@@ -1,4 +1,4 @@
-import type { ChangelogEntryView } from '@ijb/api/domain';
+import type { ChangelogEntryView } from '@ijb/shared';
 import { Reveal } from './motion';
 
 type Member = { id: string; name: string; roles: { role: string; fromSprint: number }[]; githubUsername: string | null };

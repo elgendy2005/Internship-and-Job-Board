@@ -1,19 +1,14 @@
-import { isDomainError } from '@ijb/shared';
-import { getInternshipForReview } from '@ijb/api/domain';
-import { notFound } from 'next/navigation';
+import type { InternshipView } from '@ijb/shared';
 import { StatusBadge } from '@/components/app/badges';
 import { PageHeader, Section } from '@/components/app/page';
 import { InternshipDetails } from '@/features/internships/internship-details';
 import { ReviewHistory } from '@/features/internships/review-history';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { ReviewPanel } from './review-panel';
 
 /** Shared by the Career Office and the Owner. The service scopes Career Office admins to their own office. */
 export async function ReviewPage({ id, backHref }: { id: string; backHref: string }) {
-  const internship = await getInternshipForReview(await getServiceContext(), id).catch((e) => {
-    if (isDomainError(e) && e.code === 'NOT_FOUND') notFound();
-    throw e;
-  });
+  const internship = await load<InternshipView>(`/review/${encodeURIComponent(id)}`);
   return (
     <>
       <PageHeader
@@ -24,7 +19,7 @@ export async function ReviewPage({ id, backHref }: { id: string; backHref: strin
         actions={<StatusBadge status={internship.status} className="h-7 px-3 text-[13px]" />}
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="rounded-xl border bg-card p-5 sm:p-8">
+        <div className="rounded-2xl border bg-card p-5 shadow-soft sm:p-8">
           <InternshipDetails internship={internship} headingLevel="h2" />
         </div>
         <div className="flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start">

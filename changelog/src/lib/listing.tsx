@@ -1,5 +1,5 @@
 import { LABELS } from '@ijb/shared';
-import type { ChangelogEntryView } from '@ijb/api/domain';
+import type { ChangelogEntryView } from '@ijb/shared';
 import Image from 'next/image';
 import Link from 'next/link';
 import { StatusPill, StoryChip } from '@/components/site';

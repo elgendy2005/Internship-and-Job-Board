@@ -1,23 +1,17 @@
-import { isDomainError } from '@ijb/shared';
-import { getEntryForEdit, listTeamMembers } from '@ijb/api/domain';
-import { notFound } from 'next/navigation';
+import type { ChangelogEntryView, TeamMemberView } from '@ijb/shared';
 import { Badge, WorkStatusBadge } from '@/components/app/badges';
 import { PageHeader, Section } from '@/components/app/page';
 import { ContributorsEditor, PublishControls } from '@/features/changelog/entry-controls';
 import { EntryForm } from '@/features/changelog/entry-form';
 import { ImageManager } from '@/features/changelog/image-manager';
 import { env } from '@/lib/env';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 
 export default async function EditEntry({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const ctx = await getServiceContext();
   const [e, members] = await Promise.all([
-    getEntryForEdit(ctx, id).catch((err) => {
-      if (isDomainError(err) && err.code === 'NOT_FOUND') notFound();
-      throw err;
-    }),
-    listTeamMembers(),
+    load<ChangelogEntryView>(`/owner/journey/entries/${encodeURIComponent(id)}`),
+    load<TeamMemberView[]>('/owner/journey/team'),
   ]);
   return (
     <>

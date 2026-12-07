@@ -1,16 +1,16 @@
-import { getOwnProfile } from '@ijb/api/domain';
+import type { OwnProfile } from '@ijb/shared';
 import type { Metadata } from 'next';
 import { Badge, RoleBadge } from '@/components/app/badges';
 import { PageHeader, Section } from '@/components/app/page';
 import { Avatar } from '@/components/ui/misc';
 import { ProfileForm } from '@/features/profile/profile-form';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatDate } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Profile' };
 
 export default async function ProfilePage() {
-  const profile = await getOwnProfile(await getServiceContext());
+  const profile = await load<OwnProfile>('/me/profile');
   return (
     <>
       <PageHeader title="Profile" description="Your name and default CV link. Your email and role are managed by your sign-in and the platform." />

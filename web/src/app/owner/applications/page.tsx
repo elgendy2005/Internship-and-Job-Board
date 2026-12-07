@@ -1,5 +1,4 @@
-import { APPLICATION_STATUSES, LABELS, type ApplicationStatus } from '@ijb/shared';
-import { listAllApplications, listCompanyOptions } from '@ijb/api/domain';
+import { APPLICATION_STATUSES, LABELS, type ApplicationStatus, type ApplicationView, type NamedOption, type Page } from '@ijb/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StatusBadge } from '@/components/app/badges';
@@ -7,19 +6,18 @@ import { PageHeader, Pagination } from '@/components/app/page';
 import { Button } from '@/components/ui/button';
 import { Input, Label, NativeSelect } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatDate } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Applications' };
 
 export default async function OwnerApplications({ searchParams }: { searchParams: Promise<{ company?: string; internship?: string; student?: string; status?: string; page?: string }> }) {
   const sp = await searchParams;
-  const ctx = await getServiceContext();
   const status = (APPLICATION_STATUSES as readonly string[]).includes(sp.status ?? '') ? (sp.status as ApplicationStatus) : undefined;
   const student = sp.student?.slice(0, 80) || undefined;
   const [page, companies] = await Promise.all([
-    listAllApplications(ctx, { companyId: sp.company, internshipId: sp.internship, student, status, page: Number(sp.page) || 1 }),
-    listCompanyOptions(ctx),
+    load<Page<ApplicationView>>('/owner/applications', { query: { companyId: sp.company, internshipId: sp.internship, student, status, page: sp.page } }),
+    load<NamedOption[]>('/owner/companies/options'),
   ]);
   return (
     <>
@@ -64,7 +62,7 @@ export default async function OwnerApplications({ searchParams }: { searchParams
           </Link>
         </p>
       ) : null}
-      <div className="rounded-xl border bg-card">
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
         <Table>
           <TableHeader>
             <TableRow>

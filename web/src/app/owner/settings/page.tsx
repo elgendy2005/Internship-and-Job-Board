@@ -1,15 +1,14 @@
-import { getSettings } from '@ijb/api/domain';
+import type { PlatformSettingsView } from '@ijb/shared';
 import type { Metadata } from 'next';
 import { DefinitionList, PageHeader, Section } from '@/components/app/page';
 import { SettingsForm } from '@/features/owner/settings-form';
 import { env } from '@/lib/env';
-import { getServiceContext } from '@/lib/session';
+import { getProviders, load } from '@/lib/api/server';
 
 export const metadata: Metadata = { title: 'Settings' };
 
 export default async function Settings() {
-  await getServiceContext();
-  const settings = await getSettings();
+  const [settings, providers] = await Promise.all([load<PlatformSettingsView>('/owner/settings'), getProviders()]);
   return (
     <>
       <PageHeader title="Platform settings" description="Access policy and university recognition. Changes are audited." />
@@ -19,15 +18,15 @@ export default async function Settings() {
             <SettingsForm initial={settings} />
           </div>
         </Section>
-        <Section title="Deployment (read-only)" description="Set through environment variables on the server.">
+        <Section title="Deployment (read-only)" description="Secrets live only on the API; this page shows what it reports.">
           <div className="p-5">
             <DefinitionList
               items={[
                 { label: 'Platform timezone', value: env.PLATFORM_TIMEZONE },
-                { label: 'Main site', value: env.WEB_URL },
+                { label: 'API (server-side)', value: env.API_INTERNAL_URL },
                 { label: 'Changelog site', value: env.CHANGELOG_URL },
-                { label: 'Google sign-in', value: env.AUTH_GOOGLE_ID ? 'Configured' : 'Not configured' },
-                { label: 'Initial owner', value: env.INITIAL_OWNER_EMAIL ? 'Configured' : 'Not set' },
+                { label: 'Google sign-in', value: providers.google ? 'Configured on the API' : 'Not configured' },
+                { label: 'Test sign-in', value: providers.testLogin ? 'Enabled (development only)' : 'Disabled' },
               ]}
             />
           </div>

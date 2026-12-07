@@ -1,21 +1,16 @@
-import { isDomainError } from '@ijb/shared';
-import { getCompanyDetail } from '@ijb/api/domain';
+import type { CompanyDetail } from '@ijb/shared';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { Badge, StatusBadge } from '@/components/app/badges';
 import { PageHeader, Section } from '@/components/app/page';
 import { EmailAllowlist } from '@/features/owner/email-allowlist';
 import { OrgForm } from '@/features/owner/org-forms';
 import { OrgStatusToggle } from '@/features/owner/status-toggle';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatCalendarDate, formatDate } from '@/lib/utils';
 
 export default async function CompanyDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const d = await getCompanyDetail(await getServiceContext(), id).catch((e) => {
-    if (isDomainError(e) && e.code === 'NOT_FOUND') notFound();
-    throw e;
-  });
+  const d = await load<CompanyDetail>(`/owner/companies/${encodeURIComponent(id)}`);
   const c = d.company;
   return (
     <>

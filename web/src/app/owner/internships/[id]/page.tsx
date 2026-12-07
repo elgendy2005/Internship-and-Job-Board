@@ -1,20 +1,15 @@
-import { isDomainError } from '@ijb/shared';
-import { getInternshipAsOwner } from '@ijb/api/domain';
+import type { InternshipView } from '@ijb/shared';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { StatusBadge } from '@/components/app/badges';
 import { PageHeader, Section } from '@/components/app/page';
 import { buttonVariants } from '@/components/ui/button';
 import { InternshipDetails } from '@/features/internships/internship-details';
 import { ReviewHistory } from '@/features/internships/review-history';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 
 export default async function OwnerInternship({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const i = await getInternshipAsOwner(await getServiceContext(), id).catch((e) => {
-    if (isDomainError(e) && e.code === 'NOT_FOUND') notFound();
-    throw e;
-  });
+  const i = await load<InternshipView>(`/owner/internships/${encodeURIComponent(id)}`);
   return (
     <>
       <PageHeader
@@ -36,7 +31,7 @@ export default async function OwnerInternship({ params }: { params: Promise<{ id
         }
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-xl border bg-card p-5 sm:p-8">
+        <div className="rounded-2xl border bg-card p-5 shadow-soft sm:p-8">
           <InternshipDetails internship={i} headingLevel="h2" />
         </div>
         <Section title="Posting history">

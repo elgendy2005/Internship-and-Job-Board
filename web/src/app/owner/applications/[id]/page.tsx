@@ -1,18 +1,13 @@
-import { isDomainError } from '@ijb/shared';
-import { getApplicationAsOwner } from '@ijb/api/domain';
-import { notFound } from 'next/navigation';
+import type { ApplicationView } from '@ijb/shared';
 import { StatusBadge } from '@/components/app/badges';
 import { DefinitionList, PageHeader, Section } from '@/components/app/page';
 import { StatusTimeline } from '@/features/applications/timeline';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatDateTime } from '@/lib/utils';
 
 export default async function OwnerApplication({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const a = await getApplicationAsOwner(await getServiceContext(), id).catch((e) => {
-    if (isDomainError(e) && e.code === 'NOT_FOUND') notFound();
-    throw e;
-  });
+  const a = await load<ApplicationView>(`/owner/applications/${encodeURIComponent(id)}`);
   return (
     <>
       <PageHeader back={{ href: '/owner/applications', label: 'Applications' }} title={`${a.student?.name} → ${a.internship.title}`} description={a.company.name} actions={<StatusBadge status={a.status} />} />

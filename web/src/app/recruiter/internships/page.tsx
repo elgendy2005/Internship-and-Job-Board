@@ -1,12 +1,11 @@
-import { INTERNSHIP_STATUSES, LABELS, type InternshipStatus } from '@ijb/shared';
-import { listCompanyInternships } from '@ijb/api/domain';
+import { INTERNSHIP_STATUSES, LABELS, type InternshipStatus, type InternshipView, type Page } from '@ijb/shared';
 import { PlusCircle } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader, Pagination } from '@/components/app/page';
 import { buttonVariants } from '@/components/ui/button';
 import { RecruiterInternshipsTable } from '@/features/internships/recruiter-table';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { cn, withParams } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Internships' };
@@ -14,7 +13,7 @@ export const metadata: Metadata = { title: 'Internships' };
 export default async function RecruiterInternships({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
   const sp = await searchParams;
   const status = (INTERNSHIP_STATUSES as readonly string[]).includes(sp.status ?? '') ? (sp.status as InternshipStatus) : undefined;
-  const page = await listCompanyInternships(await getServiceContext(), { status, page: Number(sp.page) || 1 });
+  const page = await load<Page<InternshipView>>('/recruiter/internships', { query: { status, page: sp.page } });
   return (
     <>
       <PageHeader

@@ -70,6 +70,23 @@ export async function getInternshipViewerState(ctx: ServiceContext, internshipId
   };
 }
 
+/** Viewer state for many postings at once (browse lists). Students only; others get an empty map. */
+export async function getViewerStates(ctx: ServiceContext, internshipIds: string[]): Promise<Record<string, InternshipViewerState>> {
+  const actor = ctx.actor;
+  const ids = [...new Set(internshipIds)].filter((id) => objectIdSchema.safeParse(id).success).slice(0, 100);
+  if (!actor || actor.role !== 'STUDENT' || actor.status !== 'ACTIVE' || ids.length === 0) return {};
+  const studentId = oid(actor.id);
+  const [apps, saved] = await Promise.all([
+    Application.find({ studentId, internshipId: { $in: ids.map(oid) } }, { status: 1, internshipId: 1 }).lean(),
+    SavedInternship.find({ studentId, internshipId: { $in: ids.map(oid) } }, { internshipId: 1 }).lean(),
+  ]);
+  const out: Record<string, InternshipViewerState> = {};
+  for (const id of ids) out[id] = { application: null, saved: false };
+  for (const a of apps) out[a.internshipId.toString()]!.application = { id: a._id.toString(), status: a.status as ApplicationStatus };
+  for (const s of saved) out[s.internshipId.toString()]!.saved = true;
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Stats
 // ---------------------------------------------------------------------------

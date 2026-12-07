@@ -1,19 +1,14 @@
-import { isDomainError } from '@ijb/shared';
-import { getCareerOfficeDetail } from '@ijb/api/domain';
-import { notFound } from 'next/navigation';
+import type { CareerOfficeDetail } from '@ijb/shared';
 import { Badge } from '@/components/app/badges';
 import { PageHeader, Section, StatCard } from '@/components/app/page';
 import { EmailAllowlist } from '@/features/owner/email-allowlist';
 import { OrgForm } from '@/features/owner/org-forms';
 import { OrgStatusToggle } from '@/features/owner/status-toggle';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 
 export default async function CareerOfficeDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const d = await getCareerOfficeDetail(await getServiceContext(), id).catch((e) => {
-    if (isDomainError(e) && e.code === 'NOT_FOUND') notFound();
-    throw e;
-  });
+  const d = await load<CareerOfficeDetail>(`/owner/career-offices/${encodeURIComponent(id)}`);
   const o = d.office;
   return (
     <>

@@ -1,11 +1,11 @@
 import { AUDIT_ACTIONS } from '@ijb/shared';
-import { listAuditLogs } from '@ijb/api/domain';
+import type { AuditLogView, Page } from '@ijb/shared';
 import type { Metadata } from 'next';
 import { PageHeader, Pagination } from '@/components/app/page';
 import { Button } from '@/components/ui/button';
 import { Input, Label, NativeSelect } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatDateTime } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Audit log' };
@@ -14,7 +14,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const action = (AUDIT_ACTIONS as readonly string[]).includes(sp.action ?? '') ? sp.action : undefined;
   const q = sp.q?.slice(0, 80) || undefined;
-  const page = await listAuditLogs(await getServiceContext(), { action, q, page: Number(sp.page) || 1 });
+  const page = await load<Page<AuditLogView>>('/owner/audit', { query: { action, q, page: sp.page } });
   return (
     <>
       <PageHeader title="Audit log" description="An append-only record of sensitive actions: who did what, to what, and when." />
@@ -38,7 +38,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
           Filter
         </Button>
       </form>
-      <div className="rounded-xl border bg-card">
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
         <Table data-testid="audit-table">
           <TableHeader>
             <TableRow>

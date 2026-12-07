@@ -48,7 +48,7 @@ export function ScreenshotStage({
   pairs: { id: string; before: StageImage; after: StageImage }[];
   images: StageImage[];
   chapterZip?: string;
-  /** e.g. /api/download/pair/<slug>; the pair id is appended. */
+  /** e.g. /api/journey/download/pair/<slug>; the pair id is appended. */
   pairZipBase?: string;
 }) {
   const all: StageImage[] = [...pairs.flatMap((p) => [p.before, p.after]), ...images];

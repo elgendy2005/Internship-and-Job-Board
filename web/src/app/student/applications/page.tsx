@@ -1,5 +1,4 @@
-import { APPLICATION_STATUSES, LABELS, type ApplicationStatus } from '@ijb/shared';
-import { listMyApplications } from '@ijb/api/domain';
+import { APPLICATION_STATUSES, LABELS, type ApplicationStatus, type MyApplicationsPage } from '@ijb/shared';
 import { FileText } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -7,7 +6,7 @@ import { StatusBadge } from '@/components/app/badges';
 import { EmptyState, PageHeader, Pagination } from '@/components/app/page';
 import { buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { cn, formatDate, withParams } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'My applications' };
@@ -15,8 +14,7 @@ export const metadata: Metadata = { title: 'My applications' };
 export default async function MyApplications({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
   const sp = await searchParams;
   const status = (APPLICATION_STATUSES as readonly string[]).includes(sp.status ?? '') ? (sp.status as ApplicationStatus) : undefined;
-  const ctx = await getServiceContext();
-  const apps = await listMyApplications(ctx, { status, page: Number(sp.page) || 1 });
+  const apps = await load<MyApplicationsPage>('/me/applications', { query: { status, page: sp.page } });
   const total = Object.values(apps.counts).reduce((a, b) => a + b, 0);
 
   return (
@@ -39,7 +37,7 @@ export default async function MyApplications({ searchParams }: { searchParams: P
         ))}
       </nav>
       {apps.items.length ? (
-        <div className="rounded-xl border bg-card">
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
           <Table data-testid="my-applications">
             <TableHeader>
               <TableRow>

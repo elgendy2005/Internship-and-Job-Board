@@ -1,4 +1,4 @@
-import { listAllEntries } from '@ijb/api/domain';
+import type { ChangelogEntryView } from '@ijb/shared';
 import { Plus, ScrollText } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -7,13 +7,13 @@ import { EmptyState, PageHeader } from '@/components/app/page';
 import { buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { env } from '@/lib/env';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatCalendarDate } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Changelog entries' };
 
 export default async function ChangelogEntries() {
-  const entries = await listAllEntries(await getServiceContext());
+  const entries = await load<ChangelogEntryView[]>('/owner/journey/entries');
   return (
     <>
       <PageHeader
@@ -31,7 +31,7 @@ export default async function ChangelogEntries() {
         }
       />
       {entries.length ? (
-        <div className="rounded-xl border bg-card">
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
           <Table data-testid="changelog-table">
             <TableHeader>
               <TableRow>

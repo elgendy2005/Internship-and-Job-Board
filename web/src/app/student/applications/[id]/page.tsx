@@ -1,20 +1,14 @@
-import { isDomainError } from '@ijb/shared';
-import { getMyApplication } from '@ijb/api/domain';
+import type { ApplicationView } from '@ijb/shared';
 import { ExternalLink } from 'lucide-react';
-import { notFound } from 'next/navigation';
 import { StatusBadge } from '@/components/app/badges';
 import { DefinitionList, PageHeader, Section } from '@/components/app/page';
 import { StatusStepper, StatusTimeline } from '@/features/applications/timeline';
-import { getServiceContext } from '@/lib/session';
+import { load } from '@/lib/api/server';
 import { formatCalendarDate, formatDateTime } from '@/lib/utils';
 
 export default async function ApplicationDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const ctx = await getServiceContext();
-  const app = await getMyApplication(ctx, id).catch((e) => {
-    if (isDomainError(e) && e.code === 'NOT_FOUND') notFound();
-    throw e;
-  });
+  const app = await load<ApplicationView>(`/me/applications/${encodeURIComponent(id)}`);
   return (
     <>
       <PageHeader

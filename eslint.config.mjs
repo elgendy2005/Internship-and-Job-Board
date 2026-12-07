@@ -29,4 +29,22 @@ export default tseslint.config(
       '@next/next/no-html-link-for-pages': 'off',
     },
   },
+  {
+    // The frontends are API clients only: no database, domain or server-auth code may be imported.
+    files: ['web/**/*.{ts,tsx}', 'changelog/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'mongoose', message: 'Frontends never talk to MongoDB. Call the API instead.' },
+            { name: 'mongodb', message: 'Frontends never talk to MongoDB. Call the API instead.' },
+            { name: 'next-auth', message: 'Authentication is owned by the API.' },
+            { name: 'sharp', message: 'Image processing happens in the API.' },
+          ],
+          patterns: [{ group: ['@ijb/api', '@ijb/api/*', '**/api/src/**'], message: 'Frontends may only import @ijb/shared. Call the API over HTTP.' }],
+        },
+      ],
+    },
+  },
 );

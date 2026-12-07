@@ -1,4 +1,4 @@
-import type { InternshipView } from '@ijb/api/domain';
+import type { InternshipView } from '@ijb/shared';
 import type { InternshipFormDefaults } from './form-defaults';
 
 export function internshipToForm(i: InternshipView): InternshipFormDefaults {

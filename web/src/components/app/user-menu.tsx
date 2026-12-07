@@ -1,7 +1,7 @@
 'use client';
 
 import { LABELS, type Role } from '@ijb/shared';
-import { ExternalLink, LogOut, UserRound } from 'lucide-react';
+import { Bookmark, ExternalLink, FileText, LogOut, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar } from '@/components/ui/misc';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown';
@@ -10,9 +10,8 @@ import { signOutAction } from '@/features/auth/actions';
 export function UserMenu({ name, email, role, changelogUrl }: { name: string; email: string; role: Role; changelogUrl: string }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full p-0.5 pe-2 hover:bg-secondary" aria-label="Account menu">
-        <Avatar name={name} />
-        <span className="hidden max-w-36 truncate text-[13px] font-medium sm:block">{name}</span>
+      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full p-0.5 ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-primary/30" aria-label="Account menu">
+        <Avatar name={name} className="size-8" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel className="flex flex-col gap-0.5">
@@ -22,11 +21,23 @@ export function UserMenu({ name, email, role, changelogUrl }: { name: string; em
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {role === 'STUDENT' ? (
-          <DropdownMenuItem asChild>
-            <Link href="/student/profile">
-              <UserRound /> Profile
-            </Link>
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem asChild>
+              <Link href="/student/profile">
+                <UserRound /> Profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/student/applications">
+                <FileText /> My applications
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/student/saved">
+                <Bookmark /> Saved internships
+              </Link>
+            </DropdownMenuItem>
+          </>
         ) : null}
         <DropdownMenuItem asChild>
           <a href={changelogUrl} target="_blank" rel="noopener noreferrer">

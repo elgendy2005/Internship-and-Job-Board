@@ -1,11 +1,9 @@
-import { isDomainError, LABELS } from '@ijb/shared';
-import { getUserDetail, listActiveCareerOffices, listCompanyOptions } from '@ijb/api/domain';
-import { notFound } from 'next/navigation';
+import { LABELS, type CareerOfficeOption, type NamedOption, type UserDetail as UserDetailView } from '@ijb/shared';
 import { Badge, RoleBadge } from '@/components/app/badges';
 import { DefinitionList, PageHeader, Section } from '@/components/app/page';
 import { Avatar } from '@/components/ui/misc';
 import { UserRoleForm, UserStatusControl } from '@/features/owner/user-controls';
-import { getServiceContext } from '@/lib/session';
+import { getActor, load } from '@/lib/api/server';
 import { formatDate, formatDateTime } from '@/lib/utils';
 
 const SOURCE: Record<string, string> = {
@@ -17,17 +15,14 @@ const SOURCE: Record<string, string> = {
 
 export default async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const ctx = await getServiceContext();
-  const [detail, companies, offices] = await Promise.all([
-    getUserDetail(ctx, id).catch((e) => {
-      if (isDomainError(e) && e.code === 'NOT_FOUND') notFound();
-      throw e;
-    }),
-    listCompanyOptions(ctx),
-    listActiveCareerOffices(),
+  const [detail, companies, offices, me] = await Promise.all([
+    load<UserDetailView>(`/owner/users/${encodeURIComponent(id)}`),
+    load<NamedOption[]>('/owner/companies/options'),
+    load<CareerOfficeOption[]>('/career-offices/active'),
+    getActor(),
   ]);
   const u = detail.user;
-  const isSelf = ctx.actor?.id === u.id;
+  const isSelf = me?.id === u.id;
   return (
     <>
       <PageHeader
