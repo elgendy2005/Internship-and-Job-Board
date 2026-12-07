@@ -1,0 +1,13 @@
+{
+  "name": "@ijb/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ijb/core": "*",
+    "mongoose": "^9.13.2"
+  }
+}

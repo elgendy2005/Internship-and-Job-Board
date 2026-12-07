@@ -1,0 +1,47 @@
+{
+  "name": "ijb-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internship & Job Board platform and its Development Journey site (SET 312, Group 2, Project 8).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n web,changelog -c blue,magenta \"npm:dev:web\" \"npm:dev:changelog\"",
+    "dev:web": "npm run dev -w @ijb/web",
+    "dev:changelog": "npm run dev -w @ijb/changelog",
+    "build": "npm run build -w @ijb/web && npm run build -w @ijb/changelog",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @ijb/web && npm run typecheck -w @ijb/changelog",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:coverage": "vitest run --coverage",
+    "bdd": "cucumber-js",
+    "test:e2e": "playwright test",
+    "bootstrap:owner": "tsx --env-file-if-exists=.env scripts/bootstrap-owner.ts",
+    "seed:demo": "tsx --env-file-if-exists=.env scripts/seed-demo.ts",
+    "changelog:import": "tsx --env-file-if-exists=.env scripts/import-changelog.ts",
+    "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.0.7",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0",
+    "mongodb-memory-server": "^11.4.0",
+    "tsx": "^4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

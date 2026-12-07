@@ -1,0 +1,27 @@
+﻿# dependencies
+node_modules/
+# Next.js
+.next/
+out/
+# builds
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+# env & secrets - never commit
+.env
+.env.*
+!.env.example
+# local storage / test output
+storage/
+playwright-report/
+test-results/
+blob-report/
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
