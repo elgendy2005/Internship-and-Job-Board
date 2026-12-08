@@ -17,6 +17,7 @@ FROM deps AS builder
 # The /api proxy target is baked into the build's routes manifest.
 ARG API_INTERNAL_URL=http://api:4000
 ENV API_INTERNAL_URL=${API_INTERNAL_URL}
+COPY tsconfig.base.json ./
 COPY shared shared
 COPY web web
 RUN npm run build -w @ijb/web
