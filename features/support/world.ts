@@ -27,7 +27,7 @@ Before(async () => {
 
 export class IjbWorld extends World {
   ids: Record<string, string> = {};
-  lastError: { code?: string; message: string } | null = null;
+   lastError: { code?: string; message: string; fieldErrors?: Record<string, string[]> } | null = null;
   lastResult: unknown = null;
   signedInRole: string | null = null;
 }
