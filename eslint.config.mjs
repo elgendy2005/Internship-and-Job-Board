@@ -6,7 +6,9 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/.next/**', '**/.next-*/**', '**/next-env.d.ts', 'coverage/**', '**/dist/**', 'playwright-report/**', 'test-results/**', '.data/**', 'storage/**'],
+    ignores: ['**/node_modules/**', '**/.next/**', '**/.next-*/**', '**/next-env.d.ts', 'coverage/**', '**/dist/**', 'playwright-report/**', 'test-results/**', '.data/**', 'storage/**',
+      // Archived Python lab work: a local .venv or pytest-cov HTML report there ships .js files.
+      'lab6/**', 'week5/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
