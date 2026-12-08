@@ -47,7 +47,8 @@ async function capture(world: IjbWorld, fn: () => Promise<unknown>) {
   try {
     world.lastResult = await fn();
   } catch (e) {
-    world.lastError = { code: (e as { code?: string }).code, message: (e as Error).message };
+        const err = e as { code?: string; message: string; fieldErrors?: Record<string, string[]> };
+    world.lastError = { code: err.code, message: err.message, fieldErrors: err.fieldErrors };
   }
 }
 
@@ -106,6 +107,11 @@ Then('the application is created with status {string}', function (this: IjbWorld
 Then('the application is rejected with {string}', function (this: IjbWorld, message: string) {
   assert.ok(this.lastError, 'expected the application to be rejected');
   assert.equal(this.lastError.message, message);
+});
+
+Then('the CV link error is {string}', function (this: IjbWorld, reason: string) {
+  assert.ok(this.lastError, 'expected the application to be rejected');
+  assert.deepEqual(this.lastError.fieldErrors?.cvUrl, [reason]);
 });
 
 Then('no application exists for that student', async function (this: IjbWorld) {
