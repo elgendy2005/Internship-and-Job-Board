@@ -86,6 +86,27 @@ Given('an approved internship whose deadline is {string} in the {string} timezon
   this.ids.internship = i.id;
 });
 
+Given('a second approved internship whose deadline is {string}', async function (this: IjbWorld, date: string) {
+  const i = await Internship.create({
+    companyId: this.ids.company,
+    careerOfficeId: this.ids.office,
+    createdBy: this.ids.recruiter,
+    title: 'Second BDD Internship',
+    description: 'A second internship used to check that a student can apply to more than one posting.',
+    location: 'Cairo',
+    workArrangement: 'REMOTE',
+    type: 'SUMMER',
+    skills: ['Testing'],
+    qualifications: ['Student'],
+    durationWeeks: 8,
+    positions: 1,
+    deadlineDate: date,
+    deadlineAt: endOfDayInZone(date, TZ),
+    status: 'APPROVED',
+  });
+  this.ids.internship = i.id;
+});
+
 Given('a signed-in student', async function (this: IjbWorld) {
   this.ids.student = (await makeUser('STUDENT')).id;
 });
@@ -120,6 +141,10 @@ Then('no application exists for that student', async function (this: IjbWorld) {
 
 Then('exactly {int} application exists for that student and internship', async function (this: IjbWorld, n: number) {
   assert.equal(await Application.countDocuments({ studentId: this.ids.student, internshipId: this.ids.internship }), n);
+});
+
+Then('the student has {int} applications in total', async function (this: IjbWorld, n: number) {
+  assert.equal(await Application.countDocuments({ studentId: this.ids.student }), n);
 });
 
 // --- Status transitions --------------------------------------------------------------------
