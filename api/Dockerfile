@@ -13,6 +13,8 @@ COPY changelog/package.json changelog/
 RUN npm ci
 
 FROM deps AS builder
+# api/tsconfig.json extends ../tsconfig.base.json; without it esbuild drops the shared compiler options.
+COPY tsconfig.base.json ./
 COPY shared shared
 COPY api api
 RUN npm run build -w @ijb/api
