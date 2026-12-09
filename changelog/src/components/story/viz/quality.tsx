@@ -201,6 +201,7 @@ export function Coverage() {
   const reduce = useReducedMotion();
   if (!run) return null;
   const c = run.coverage;
+  const met = c.statements >= c.target && c.lines >= c.target;
   const rows = [
     ['Statements', c.statements],
     ['Branches', c.branches],
@@ -233,8 +234,8 @@ export function Coverage() {
         ))}
       </ul>
       <p className="mt-4 text-[13px] leading-relaxed text-muted">
-        The dashed line is the {c.target}% target from the brief. The measured statement coverage is {c.statements.toFixed(1)}%, so the target is{' '}
-        <span className="text-paper">not met yet</span>.
+        The dashed line is the {c.target}% target from the brief. The measured statement coverage is {c.statements.toFixed(1)}% and line coverage{' '}
+        {c.lines.toFixed(1)}%, so the target is <span className="text-paper">{met ? 'met' : 'not met yet'}</span>.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
         <span className="text-faint">Coverage from CI:</span>
