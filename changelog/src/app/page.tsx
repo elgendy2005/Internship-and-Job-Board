@@ -175,7 +175,7 @@ export default async function JourneyPage() {
         <Estimation />
       </ActSection>
 
-      <ActSection {...act('process')} title="One loop, five Sprints." lead="Each Sprint had a goal, a Jira Sprint, a review and a retrospective. Scroll to move through them.">
+      <ActSection {...act('process')} title="One loop, five Sprints." lead="Each Sprint had a goal, a review and a retrospective. Scroll to move through them.">
         <SprintLoop />
         <SprintNotes />
       </ActSection>

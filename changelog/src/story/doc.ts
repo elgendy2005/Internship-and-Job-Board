@@ -238,37 +238,45 @@ export const ESTIMATION = {
 export const SPRINTS = [
   {
     n: 0,
+    dates: '26 Nov – 2 Dec 2026',
     goal: 'Set up the repository, CI pipeline, backlog, estimates, vision and Definition of Done',
     stories: [] as string[],
   },
   {
     n: 1,
+    dates: '3 – 4 Dec 2026',
     goal: 'A recruiter can sign in and create a posting, and the Career Office can review and approve or reject it',
     stories: ['IJB-5', 'IJB-6', 'IJB-7', 'IJB-11', 'IJB-15'],
   },
   {
     n: 2,
+    dates: '5 – 6 Dec 2026',
     goal: 'Students can discover approved internships and apply, with the deadline and one-application rules enforced',
     stories: ['IJB-8', 'IJB-10', 'IJB-19', 'IJB-20', 'IJB-21'],
   },
   {
     n: 3,
+    dates: '7 – 8 Dec 2026',
     goal: 'Complete application tracking and status management; collect user feedback',
     stories: ['IJB-22', 'IJB-23', 'IJB-24', 'IJB-25'],
   },
   {
     n: 4,
+    dates: '8 – 9 Dec 2026',
     goal: 'Search and filter, fixes from user feedback, and the v1.0 release',
     stories: ['IJB-9'],
   },
 ];
 export const SPRINTS_NOTE =
-  'The project brief reached the team late, so after Sprint 0 the four implementation Sprints were compressed into the time left before the demo. Each Sprint still had a goal, a Jira Sprint, a review and a retrospective.';
+  'The project brief reached the team late, so Sprints 1–4 were compressed into the days before the 10 December evaluation.';
+/** How Jira was really used, as the team states it. */
+export const JIRA_NOTE =
+  'Our day-to-day record was GitHub: branches, pull requests, reviews and CI. Jira holds the backlog, the stories with their acceptance criteria and the estimates, but it was not updated during each Sprint.';
 
 export const CEREMONIES = [
   {
     name: 'Sprint Planning',
-    text: 'Stories pulled into a Jira Sprint, capacity checked and a Sprint goal written.',
+    text: 'Stories chosen from the backlog, capacity checked and a Sprint goal written.',
   },
   {
     name: 'Daily stand-up',
