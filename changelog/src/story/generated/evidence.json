@@ -4,7 +4,7 @@
       "main",
       "origin/archive/main-before-ijb"
     ],
-    "head": "9034eff"
+    "head": "f4f8446"
   },
   "gherkin": {
     "features": [
@@ -380,7 +380,7 @@
     "scenarios": 14
   },
   "git": {
-    "totalCommits": 80,
+    "totalCommits": 84,
     "days": [
       "2026-11-26",
       "2026-12-07",
@@ -1077,20 +1077,21 @@
       {
         "slug": "ahmed-elbarazany",
         "name": "Ahmed Elbarazany",
-        "commits": 13,
-        "insertions": 38523,
-        "deletions": 2985,
+        "commits": 15,
+        "insertions": 45085,
+        "deletions": 3329,
         "firstDate": "2026-12-07",
-        "lastDate": "2026-12-07",
+        "lastDate": "2026-12-09",
         "byArea": {
-          "platform": 13,
-          "tests": 8,
-          "docs": 7,
+          "platform": 15,
+          "tests": 9,
+          "docs": 8,
           "devops": 3,
           "coursework": 0
         },
         "byDay": {
-          "2026-12-07": 13
+          "2026-12-07": 13,
+          "2026-12-09": 2
         },
         "commitList": [
           {
@@ -1252,6 +1253,30 @@
             "areas": [
               "platform",
               "docs"
+            ]
+          },
+          {
+            "hash": "6ec41b9",
+            "date": "2026-12-09",
+            "subject": "updates",
+            "files": 3,
+            "insertions": 4,
+            "deletions": 4,
+            "areas": [
+              "platform"
+            ]
+          },
+          {
+            "hash": "7397a2a",
+            "date": "2026-12-09",
+            "subject": "updates",
+            "files": 35,
+            "insertions": 6558,
+            "deletions": 340,
+            "areas": [
+              "docs",
+              "platform",
+              "tests"
             ]
           }
         ]
@@ -1792,8 +1817,34 @@
     ]
   },
   "testResults": {
-    "_note": "Results of real runs on the development machine (Windows 11, Node 24). Update this file only from an actual run; the Development Journey shows these numbers with their date.",
+    "_note": "Results of real local (not CI) runs; docs/testing.md names the machine for each. Update this file only from an actual run; the Development Journey shows these numbers with their date.",
     "runs": [
+      {
+        "date": "2026-12-09",
+        "commit": "4f812cc",
+        "where": "local",
+        "vitest": {
+          "files": 28,
+          "tests": 501,
+          "passed": 501,
+          "unit": 162,
+          "integration": 236,
+          "api": 103
+        },
+        "bdd": {
+          "scenarios": 27,
+          "steps": 148,
+          "passed": 27
+        },
+        "coverage": {
+          "scope": "shared/src + api/src",
+          "statements": 96.42,
+          "branches": 90.03,
+          "functions": 97.84,
+          "lines": 96.99,
+          "target": 80
+        }
+      },
       {
         "date": "2026-12-09",
         "commit": "9034eff",
