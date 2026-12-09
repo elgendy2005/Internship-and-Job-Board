@@ -111,7 +111,7 @@ export const ACTS: Act[] = [
     id: 'run',
     label: 'Deploy & run',
     meta: '§9',
-    hint: 'The deployed URL is still pending in the documentation.',
+    hint: 'Both sites are deployed; the links open the live platform and this journey.',
   },
   { id: 'ai', label: 'Use of AI tools', meta: '§12' },
   { id: 'lessons', label: 'Lessons learned', meta: '§13' },
@@ -476,6 +476,13 @@ export const LESSONS = [
 export const REPO_URL = 'https://github.com/elgendy2005/Internship-and-Job-Board';
 export const docUrl = (path: string) => `${REPO_URL}/blob/main/${path}`;
 
+/** §9.1 Where the application runs. */
+export const DEPLOYED = {
+  platform: 'https://set312.ecus.dev',
+  journey: 'https://set312-journey.ecus.dev',
+  hosting: 'Docker Compose (API, platform and journey) behind an HTTPS reverse proxy, with MongoDB Atlas.',
+};
+
 /** User feedback round, from docs/project/feedback.md (9 December 2026). */
 export const FEEDBACK = {
   date: '9 Dec 2026',
@@ -546,6 +553,5 @@ export const PENDING = {
   sprintDates: 'Sprint dates',
   velocity: 'Completed story points per Sprint / Jira burndown',
   coverage: 'Coverage % from the latest CI run (target ≥ 80%)',
-  deployedUrl: 'Deployed app URL and hosting',
   release: 'Git tag v1.0',
 };

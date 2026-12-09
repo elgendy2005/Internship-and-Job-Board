@@ -6,10 +6,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangelogEntryView } from '@ijb/shared';
-import { AI_EXAMPLE, AI_INTRO, AI_RULES, DOCKER_NOTE, docUrl, FEEDBACK, LESSONS, PENDING, RETRO_4, ROLLBACK, RUN_LOCALLY } from '@/story/doc';
+import { AI_EXAMPLE, AI_INTRO, AI_RULES, DEPLOYED, DOCKER_NOTE, docUrl, FEEDBACK, LESSONS, PENDING, RETRO_4, ROLLBACK, RUN_LOCALLY } from '@/story/doc';
 import { imageSrc } from '@/lib/images';
 import { cn, formatCalendarDate, pad2 } from '@/lib/utils';
-import { Panel, Pending, Rise, Source, useReducedMotion } from '../ui';
+import { Panel, Rise, Source, useReducedMotion } from '../ui';
 
 // ---- Building it: the published chapters on the lifeline ----------------------------------
 
@@ -112,9 +112,17 @@ export function RunTerminal() {
         </pre>
       </div>
       <Panel label="Deployed application · §9.1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Pending>{PENDING.deployedUrl}</Pending>
-        </div>
+        <ul className="flex flex-col gap-2 text-[14px]">
+          <li>
+            <span className="text-faint">Platform · </span>
+            <ExternalLink href={DEPLOYED.platform}>{DEPLOYED.platform.replace('https://', '')}</ExternalLink>
+          </li>
+          <li>
+            <span className="text-faint">Development Journey · </span>
+            <ExternalLink href={DEPLOYED.journey}>{DEPLOYED.journey.replace('https://', '')}</ExternalLink>
+          </li>
+        </ul>
+        <p className="mt-3 text-[13px] leading-relaxed text-faint">{DEPLOYED.hosting}</p>
         <p className="mt-4 text-[14px] leading-relaxed text-muted">
           <span className="text-paper">Rollback.</span> {ROLLBACK}
         </p>
@@ -282,7 +290,7 @@ function Lesson({ i, text }: { i: number; text: string }) {
 }
 
 export function StillOpen() {
-  const items = [PENDING.roleRotation, PENDING.sprintDates, PENDING.velocity, PENDING.coverage, PENDING.deployedUrl, PENDING.release];
+  const items = [PENDING.roleRotation, PENDING.sprintDates, PENDING.velocity, PENDING.coverage, PENDING.release];
   return (
     <Panel className="mt-14" label="Still marked “to complete” in the documentation">
       <ul className="grid gap-2 sm:grid-cols-2">
