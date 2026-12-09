@@ -29,7 +29,7 @@ cp .env.example .env
 
 | Variable | Production value |
 |---|---|
-| `WEB_URL` | `https://internships.example.com` (OAuth redirect and cookie origin) |
+| `WEB_URL` | `https://internships.example.com` (OAuth redirect and cookie origin; the journey site also reads it at runtime for its "Open the platform" link, so set it on the journey service too) |
 | `CHANGELOG_URL` | `https://changelog.example.com` |
 | `AUTH_SECRET` | a new 32-byte random secret |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | the production OAuth client (add the production redirect URI: see the Google setup guide) |
