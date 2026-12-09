@@ -96,6 +96,12 @@ export const ACTS: Act[] = [
     hint: 'The scenarios below replay the real Gherkin files; the counts come from the latest recorded run.',
   },
   {
+    id: 'feedback',
+    label: 'User feedback',
+    meta: '9 Dec 2026',
+    hint: 'Three people used the deployed site on their own. Each finding became a backlog story.',
+  },
+  {
     id: 'team',
     label: 'Team contributions',
     meta: '§10 · 8–9 Dec 2026',
@@ -466,6 +472,49 @@ export const LESSONS = [
   'Verify with tools, not with explanations: CI results decided whether a local failure was a real bug.',
 ];
 
+/** The repository on GitHub; documents are linked on main. */
+export const REPO_URL = 'https://github.com/elgendy2005/Internship-and-Job-Board';
+export const docUrl = (path: string) => `${REPO_URL}/blob/main/${path}`;
+
+/** User feedback round, from docs/project/feedback.md (9 December 2026). */
+export const FEEDBACK = {
+  date: '9 Dec 2026',
+  method:
+    'Each user got the link to the deployed MVP (with invented test data) and one task, used the site on their own, and then told us in their own words what worked and what did not.',
+  users: [
+    {
+      name: 'Ali',
+      task: 'Find a remote internship related to Python',
+      worked: 'Filters were easy: “Remote” cut the list from 6 to 2, and adding Python as a skill found the Machine Learning Research Intern at Nile Analytics.',
+      issue: 'Some results had already closed. Suggested an “Open only” filter.',
+    },
+    {
+      name: 'Omar',
+      task: 'Read an internship’s details and start applying',
+      worked: 'Duration, deadline and responsibilities were clear, and “Sign in to apply” went to Google sign-in without problems.',
+      issue: 'Compensation showed “Not specified”, and during sign-in he could no longer see which internship he was applying to.',
+    },
+    {
+      name: 'Mohamed',
+      task: 'Understand how a company posts internships',
+      worked: 'The four-step explanation was clear, and he liked that the Career Office reviews postings first.',
+      issue: 'Did not know how to get his company email authorised. Suggested a contact link or a “Request access” button.',
+    },
+  ],
+  /** Status exactly as in the repository: none of these is merged yet. */
+  stories: [
+    { id: 'IJB-26', title: '“Open only” filter on the internship search', points: 3, sprint: 'Sprint 4', status: 'To do' },
+    { id: 'IJB-27', title: 'Internship title on the sign-in page when coming from “Sign in to apply”', points: 2, sprint: 'Sprint 4', status: 'To do' },
+    { id: 'IJB-28', title: '“Request access” link with clear instructions in the Recruiters section', points: 2, sprint: 'Backlog', status: 'To do' },
+    { id: 'IJB-29', title: 'Recruiters state paid or unpaid; the details page shows it clearly', points: 2, sprint: 'Backlog', status: 'To do' },
+  ],
+  learned: [
+    'Search works well, but students expect results they can still apply to.',
+    'Applying should keep its context: the user should always know which internship they are applying for.',
+    'Recruiter onboarding is the least clear part of the product for a new visitor.',
+  ],
+};
+
 /** Everything the documentation itself still lists as "[To complete]". Shown as pending, never filled in. */
 export const PENDING = {
   roleRotation: 'New PO and SM for Sprints 3–4',
@@ -474,7 +523,6 @@ export const PENDING = {
   velocity: 'Completed story points per Sprint / Jira burndown',
   coverage: 'Coverage % from the latest CI run (target ≥ 80%)',
   deployedUrl: 'Deployed app URL and hosting',
-  feedback: 'Three real users, their feedback and the resulting stories',
   retro: 'Sprint 4 retrospective (Start / Stop / Continue) and action items',
   release: 'Git tag v1.0',
 };

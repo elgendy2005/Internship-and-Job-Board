@@ -4,7 +4,7 @@ import { StoryFrame } from '@/components/story/frame';
 import { Rise, Source } from '@/components/story/ui';
 import { RequestPath, Projects } from '@/components/story/viz/architecture';
 import { Backlog, Estimation } from '@/components/story/viz/backlog';
-import { AiUse, ChapterTimeline, Lessons, RunTerminal, StillOpen } from '@/components/story/viz/closing';
+import { AiUse, ChapterTimeline, Lessons, RunTerminal, StillOpen, UserFeedback } from '@/components/story/viz/closing';
 import { EpicFlow, Opening, ScatteredToBoard, Users, type Milestone } from '@/components/story/viz/opening';
 import { PullRequestFlow, SprintLoop, SprintNotes } from '@/components/story/viz/process';
 import { CiPipeline, Coverage, GherkinReplay, TestPyramid } from '@/components/story/viz/quality';
@@ -218,6 +218,14 @@ export default async function JourneyPage() {
           <Coverage />
           <CiPipeline />
         </div>
+      </ActSection>
+
+      <ActSection
+        {...act('feedback')}
+        title="Three users, four new stories."
+        lead="On 9 December three people tried the deployed MVP on their own. What they found went straight into the backlog."
+      >
+        <UserFeedback />
       </ActSection>
 
       <ActSection

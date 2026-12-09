@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
  * really run the shared rule functions, that the guide can be switched off and on, and an axe scan.
  */
 const JOURNEY = `http://localhost:${process.env.E2E_JOURNEY_PORT ?? '3101'}`;
-const ACTS = ['start', 'problem', 'scope', 'rule', 'backlog', 'estimation', 'process', 'dod', 'architecture', 'build', 'quality', 'team', 'run', 'ai', 'lessons'];
+const ACTS = ['start', 'problem', 'scope', 'rule', 'backlog', 'estimation', 'process', 'dod', 'architecture', 'build', 'quality', 'feedback', 'team', 'run', 'ai', 'lessons'];
 
 async function seriousViolations(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
