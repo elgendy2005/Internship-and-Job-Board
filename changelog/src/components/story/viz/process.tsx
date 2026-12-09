@@ -3,7 +3,7 @@
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { Check, GitBranch, GitMerge, GitPullRequest } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { BRANCHING, CEREMONIES, DOD, PENDING, ROLES, ROLES_NOTE, SPRINTS, SPRINTS_NOTE } from '@/story/doc';
+import { BRANCHING, CEREMONIES, DOD, ROLES, ROLES_NOTE, SPRINTS, SPRINTS_NOTE } from '@/story/doc';
 import { MEMBER_NAMES, prByNumber } from '@/story/evidence';
 import { cn } from '@/lib/utils';
 import { cairoTime, EASE, Panel, Pending, Rise, Source, useReducedMotion } from '../ui';
@@ -112,7 +112,7 @@ export function SprintNotes() {
             ))}
           </tbody>
         </table>
-        <Source>Documentation §5.1 — {PENDING.roleRotation.toLowerCase()} not yet recorded</Source>
+        <Source>Documentation §5.1 · content/team.json</Source>
       </Panel>
       <Panel label="Ceremonies · §5.4">
         <ul className="flex flex-col gap-3">

@@ -216,11 +216,12 @@ export const ACTIVITIES = ['Access Platform', 'Publish Internship', 'Review & Ap
 // §5 ------------------------------------------------------------------------------------------
 
 export const ROLES = [
-  { role: 'Product Owner', early: 'Ahmed Ayman ElGendy', late: null },
-  { role: 'Scrum Master', early: 'Ahmed Elbarazany Khedr', late: null },
-  { role: 'CI/CD owner', early: null, late: null },
+  { role: 'Product Owner', early: 'Ahmed Ayman ElGendy', late: 'Mohamed Alaaeldin Elsaed' },
+  { role: 'Scrum Master', early: 'Ahmed Elbarazany Khedr', late: 'Abdelaziz Amir Abdelaziz' },
+  { role: 'CI/CD owner', early: null, late: 'Ahmed Elbarazany Khedr' },
 ] as const;
-export const ROLES_NOTE = 'Every member is a developer. The Product Owner and Scrum Master roles were rotated once, at the start of Sprint 3, as the brief requires.';
+export const ROLES_NOTE =
+  'Every member is a developer. The Product Owner and Scrum Master roles were rotated once, at the start of Sprint 3, as the brief requires. Ahmed Ayman ElGendy and Ahmed Elbarazany Khedr continue as developers, and Ahmed Elbarazany Khedr is the CI/CD owner.';
 
 export const ESTIMATION = {
   scale: [1, 2, 3, 5, 8, 13],
