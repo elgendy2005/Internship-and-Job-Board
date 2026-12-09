@@ -1,6 +1,14 @@
 {
-  "_note": "Results of real runs on the development machine (Windows 11, Node 24). Update this file only from an actual run; the Development Journey shows these numbers with their date.",
+  "_note": "Results of real local (not CI) runs; docs/testing.md names the machine for each. Update this file only from an actual run; the Development Journey shows these numbers with their date.",
   "runs": [
+    {
+      "date": "2026-12-09",
+      "commit": "4f812cc",
+      "where": "local",
+      "vitest": { "files": 28, "tests": 501, "passed": 501, "unit": 162, "integration": 236, "api": 103 },
+      "bdd": { "scenarios": 27, "steps": 148, "passed": 27 },
+      "coverage": { "scope": "shared/src + api/src", "statements": 96.42, "branches": 90.03, "functions": 97.84, "lines": 96.99, "target": 80 }
+    },
     {
       "date": "2026-12-09",
       "commit": "9034eff",
