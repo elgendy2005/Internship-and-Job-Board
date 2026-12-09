@@ -206,7 +206,7 @@ export async function getCompanyDetail(ctx: ServiceContext, companyId: string): 
 export async function createCompany(ctx: ServiceContext, input: unknown): Promise<CompanyView> {
   const actor = authorize(ctx, 'company:manage');
   const data = parseInput(companySchema, input);
-  const base = slugify(data.name) || 'company';
+  const base = slugify(data.name, 60, { keepArabic: true }) || 'company';
   let slug = base;
   for (let i = 2; await Company.exists({ slug }); i++) slug = `${base}-${i}`;
   try {
