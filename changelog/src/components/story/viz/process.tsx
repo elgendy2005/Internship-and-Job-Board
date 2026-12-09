@@ -3,7 +3,7 @@
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { Check, GitBranch, GitMerge, GitPullRequest } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { BRANCHING, CEREMONIES, DOD, PENDING, ROLES, ROLES_NOTE, SPRINTS, SPRINTS_NOTE } from '@/story/doc';
+import { BRANCHING, CEREMONIES, DOD, JIRA_NOTE, ROLES, ROLES_NOTE, SPRINTS, SPRINTS_NOTE } from '@/story/doc';
 import { MEMBER_NAMES, prByNumber } from '@/story/evidence';
 import { cn } from '@/lib/utils';
 import { cairoTime, EASE, Panel, Pending, Rise, Source, useReducedMotion } from '../ui';
@@ -60,7 +60,7 @@ export function SprintLoop() {
               >
                 {s.n}
               </motion.p>
-              <Pending className="mt-2">dates pending</Pending>
+              <p className="mt-2 text-[12px] text-faint">{s.dates}</p>
             </div>
           </div>
 
@@ -68,7 +68,9 @@ export function SprintLoop() {
             <ol className="flex flex-col gap-1">
               {SPRINTS.map((x) => (
                 <li key={x.n} className={cn('rounded-xl border p-4 transition-all duration-300', x.n === sprint ? 'border-paper/50 bg-ink-2' : 'border-transparent text-faint')}>
-                  <p className="meta">Sprint {x.n}</p>
+                  <p className="meta">
+                    Sprint {x.n} · {x.dates}
+                  </p>
                   <p className="mt-1 text-[14px] leading-snug">{x.goal}</p>
                   {x.stories.length ? (
                     <p className="mt-2 flex flex-wrap gap-1">
@@ -112,7 +114,7 @@ export function SprintNotes() {
             ))}
           </tbody>
         </table>
-        <Source>Documentation §5.1 — {PENDING.roleRotation.toLowerCase()} not yet recorded</Source>
+        <Source>Documentation §5.1 · content/team.json</Source>
       </Panel>
       <Panel label="Ceremonies · §5.4">
         <ul className="flex flex-col gap-3">
@@ -124,6 +126,9 @@ export function SprintNotes() {
           ))}
         </ul>
         <p className="mt-5 border-t border-line pt-4 text-[13px] leading-relaxed text-faint">{SPRINTS_NOTE}</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-muted">
+          <span className="text-paper">How we used Jira.</span> {JIRA_NOTE}
+        </p>
       </Panel>
     </div>
   );

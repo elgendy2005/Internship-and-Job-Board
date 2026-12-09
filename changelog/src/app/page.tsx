@@ -4,7 +4,7 @@ import { StoryFrame } from '@/components/story/frame';
 import { Rise, Source } from '@/components/story/ui';
 import { RequestPath, Projects } from '@/components/story/viz/architecture';
 import { Backlog, Estimation } from '@/components/story/viz/backlog';
-import { AiUse, ChapterTimeline, Lessons, RunTerminal, StillOpen } from '@/components/story/viz/closing';
+import { AiUse, ChapterTimeline, Lessons, Retrospective, RunTerminal, StillOpen, UserFeedback } from '@/components/story/viz/closing';
 import { EpicFlow, Opening, ScatteredToBoard, Users, type Milestone } from '@/components/story/viz/opening';
 import { PullRequestFlow, SprintLoop, SprintNotes } from '@/components/story/viz/process';
 import { CiPipeline, Coverage, GherkinReplay, TestPyramid } from '@/components/story/viz/quality';
@@ -175,7 +175,7 @@ export default async function JourneyPage() {
         <Estimation />
       </ActSection>
 
-      <ActSection {...act('process')} title="One loop, five Sprints." lead="Each Sprint had a goal, a Jira Sprint, a review and a retrospective. Scroll to move through them.">
+      <ActSection {...act('process')} title="One loop, five Sprints." lead="Each Sprint had a goal, a review and a retrospective. Scroll to move through them.">
         <SprintLoop />
         <SprintNotes />
       </ActSection>
@@ -221,6 +221,14 @@ export default async function JourneyPage() {
       </ActSection>
 
       <ActSection
+        {...act('feedback')}
+        title="Three users, four new stories."
+        lead="On 9 December three people tried the deployed MVP on their own. What they found went straight into the backlog."
+      >
+        <UserFeedback />
+      </ActSection>
+
+      <ActSection
         {...act('team')}
         title="Five people, their own work."
         lead="Each moment is built from the member’s commits, pull requests and reviews, next to what the project documentation says they contributed."
@@ -255,6 +263,7 @@ export default async function JourneyPage() {
       </ActSection>
 
       <ActSection {...act('lessons')} title="What we would keep, and what we would change." lead="From the Sprint 4 retrospective section of the documentation.">
+        <Retrospective />
         <Lessons />
         <StillOpen />
       </ActSection>

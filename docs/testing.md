@@ -45,7 +45,35 @@ The first run of `mongodb-memory-server` downloads a MongoDB binary (cached afte
 E2E sign-in uses the development-only test provider because Google sign-in cannot be automated. Roles still come from
 the same server-side rules (the E2E server seeds only the owner email, one office admin email and one company recruiter email).
 
+## Coverage threshold
+
+`vitest.config.ts` enforces **80% statements and 80% lines** over `shared/src` + `api/src`, so `npm run test:coverage`
+(and the CI job that runs it) fails below that. Only `api/src/main.ts` is excluded: it is the process bootstrap (load the
+environment, connect, listen) with no logic of its own, and the E2E stack runs it.
+
 ## Latest recorded results
+
+Run on **9 December 2026** at commit `4f812cc` (branch `final-evaluation-fixes`; Linux, Node 24.18):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | ✅ exit 0 |
+| `npm run lint` | ✅ exit 0, 0 warnings |
+| `npm run test:coverage` | ✅ 28 files, **501 tests passed** (162 unit + 236 integration + 103 API HTTP) |
+| Coverage (`shared/src` + `api/src`) | statements **96.42%** · branches **90.03%** · functions **97.84%** · lines **96.99%**: the 80% threshold is met |
+| `npm run bdd` | ✅ **27 scenarios / 148 steps passed** |
+| `npm run build` | ✅ API bundle, web and changelog production builds succeeded |
+
+E2E (Playwright) was not re-run for this entry; the latest E2E result is the one below.
+
+What the new tests add: owner-only refusals for every other role across companies, career offices, users, analytics and
+the journey CMS; validation, not-found and conflict paths; slug rules including Arabic names and concurrent creates;
+email authorization and revocation; suspension ending sessions; audit entries; image upload validation and EXIF
+stripping; safe storage keys on disk and against a local fake S3; custom SRV resolution against a local DNS server; and
+HTTP tests for the owner, journey, auth, review and recruiter routes (status codes, error envelopes, CSV/ZIP downloads,
+drafts never public). No domain logic is mocked.
+
+### Earlier result (9 December 2026, before the coverage work)
 
 Run locally on **9 December 2026** (commit `9034eff` plus the Development Journey story; Windows 11, Node 24):
 

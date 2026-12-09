@@ -96,6 +96,12 @@ export const ACTS: Act[] = [
     hint: 'The scenarios below replay the real Gherkin files; the counts come from the latest recorded run.',
   },
   {
+    id: 'feedback',
+    label: 'User feedback',
+    meta: '9 Dec 2026',
+    hint: 'Three people used the deployed site on their own. Each finding became a backlog story.',
+  },
+  {
     id: 'team',
     label: 'Team contributions',
     meta: '§10 · 8–9 Dec 2026',
@@ -105,7 +111,7 @@ export const ACTS: Act[] = [
     id: 'run',
     label: 'Deploy & run',
     meta: '§9',
-    hint: 'The deployed URL is still pending in the documentation.',
+    hint: 'Both sites are deployed; the links open the live platform and this journey.',
   },
   { id: 'ai', label: 'Use of AI tools', meta: '§12' },
   { id: 'lessons', label: 'Lessons learned', meta: '§13' },
@@ -216,11 +222,12 @@ export const ACTIVITIES = ['Access Platform', 'Publish Internship', 'Review & Ap
 // §5 ------------------------------------------------------------------------------------------
 
 export const ROLES = [
-  { role: 'Product Owner', early: 'Ahmed Ayman ElGendy', late: null },
-  { role: 'Scrum Master', early: 'Ahmed Elbarazany Khedr', late: null },
-  { role: 'CI/CD owner', early: null, late: null },
+  { role: 'Product Owner', early: 'Ahmed Ayman ElGendy', late: 'Mohamed Alaaeldin Elsaed' },
+  { role: 'Scrum Master', early: 'Ahmed Elbarazany Khedr', late: 'Abdelaziz Amir Abdelaziz' },
+  { role: 'CI/CD owner', early: null, late: 'Ahmed Elbarazany Khedr' },
 ] as const;
-export const ROLES_NOTE = 'Every member is a developer. The Product Owner and Scrum Master roles were rotated once, at the start of Sprint 3, as the brief requires.';
+export const ROLES_NOTE =
+  'Every member is a developer. The Product Owner and Scrum Master roles were rotated once, at the start of Sprint 3, as the brief requires. Ahmed Ayman ElGendy and Ahmed Elbarazany Khedr continue as developers, and Ahmed Elbarazany Khedr is the CI/CD owner.';
 
 export const ESTIMATION = {
   scale: [1, 2, 3, 5, 8, 13],
@@ -237,37 +244,45 @@ export const ESTIMATION = {
 export const SPRINTS = [
   {
     n: 0,
+    dates: '26 Nov – 2 Dec 2026',
     goal: 'Set up the repository, CI pipeline, backlog, estimates, vision and Definition of Done',
     stories: [] as string[],
   },
   {
     n: 1,
+    dates: '3 – 4 Dec 2026',
     goal: 'A recruiter can sign in and create a posting, and the Career Office can review and approve or reject it',
     stories: ['IJB-5', 'IJB-6', 'IJB-7', 'IJB-11', 'IJB-15'],
   },
   {
     n: 2,
+    dates: '5 – 6 Dec 2026',
     goal: 'Students can discover approved internships and apply, with the deadline and one-application rules enforced',
     stories: ['IJB-8', 'IJB-10', 'IJB-19', 'IJB-20', 'IJB-21'],
   },
   {
     n: 3,
+    dates: '7 – 8 Dec 2026',
     goal: 'Complete application tracking and status management; collect user feedback',
     stories: ['IJB-22', 'IJB-23', 'IJB-24', 'IJB-25'],
   },
   {
     n: 4,
+    dates: '8 – 9 Dec 2026',
     goal: 'Search and filter, fixes from user feedback, and the v1.0 release',
     stories: ['IJB-9'],
   },
 ];
 export const SPRINTS_NOTE =
-  'The project brief reached the team late, so after Sprint 0 the four implementation Sprints were compressed into the time left before the demo. Each Sprint still had a goal, a Jira Sprint, a review and a retrospective.';
+  'The project brief reached the team late, so Sprints 1–4 were compressed into the days before the 10 December evaluation.';
+/** How Jira was really used, as the team states it. */
+export const JIRA_NOTE =
+  'Our day-to-day record was GitHub: branches, pull requests, reviews and CI. Jira holds the backlog, the stories with their acceptance criteria and the estimates, but it was not updated during each Sprint.';
 
 export const CEREMONIES = [
   {
     name: 'Sprint Planning',
-    text: 'Stories pulled into a Jira Sprint, capacity checked and a Sprint goal written.',
+    text: 'Stories chosen from the backlog, capacity checked and a Sprint goal written.',
   },
   {
     name: 'Daily stand-up',
@@ -457,15 +472,83 @@ export const LESSONS = [
   'Verify with tools, not with explanations: CI results decided whether a local failure was a real bug.',
 ];
 
+/** The repository on GitHub; documents are linked on main. */
+export const REPO_URL = 'https://github.com/elgendy2005/Internship-and-Job-Board';
+export const docUrl = (path: string) => `${REPO_URL}/blob/main/${path}`;
+
+/** §9.1 Where the application runs. */
+export const DEPLOYED = {
+  platform: 'https://set312.ecus.dev',
+  journey: 'https://set312-journey.ecus.dev',
+  hosting: 'Docker Compose (API, platform and journey) behind an HTTPS reverse proxy, with MongoDB Atlas.',
+};
+
+/** User feedback round, from docs/project/feedback.md (9 December 2026). */
+export const FEEDBACK = {
+  date: '9 Dec 2026',
+  method:
+    'Each user got the link to the deployed MVP (with invented test data) and one task, used the site on their own, and then told us in their own words what worked and what did not.',
+  users: [
+    {
+      name: 'Ali',
+      task: 'Find a remote internship related to Python',
+      worked: 'Filters were easy: “Remote” cut the list from 6 to 2, and adding Python as a skill found the Machine Learning Research Intern at Nile Analytics.',
+      issue: 'Some results had already closed. Suggested an “Open only” filter.',
+    },
+    {
+      name: 'Omar',
+      task: 'Read an internship’s details and start applying',
+      worked: 'Duration, deadline and responsibilities were clear, and “Sign in to apply” went to Google sign-in without problems.',
+      issue: 'Compensation showed “Not specified”, and during sign-in he could no longer see which internship he was applying to.',
+    },
+    {
+      name: 'Mohamed',
+      task: 'Understand how a company posts internships',
+      worked: 'The four-step explanation was clear, and he liked that the Career Office reviews postings first.',
+      issue: 'Did not know how to get his company email authorised. Suggested a contact link or a “Request access” button.',
+    },
+  ],
+  /** Status exactly as in the repository: none of these is merged yet. */
+  stories: [
+    { id: 'IJB-26', title: '“Open only” filter on the internship search', points: 3, sprint: 'Sprint 4', status: 'To do' },
+    { id: 'IJB-27', title: 'Internship title on the sign-in page when coming from “Sign in to apply”', points: 2, sprint: 'Sprint 4', status: 'To do' },
+    { id: 'IJB-28', title: '“Request access” link with clear instructions in the Recruiters section', points: 2, sprint: 'Backlog', status: 'To do' },
+    { id: 'IJB-29', title: 'Recruiters state paid or unpaid; the details page shows it clearly', points: 2, sprint: 'Backlog', status: 'To do' },
+  ],
+  learned: [
+    'Search works well, but students expect results they can still apply to.',
+    'Applying should keep its context: the user should always know which internship they are applying for.',
+    'Recruiter onboarding is the least clear part of the product for a new visitor.',
+  ],
+};
+
+/** Sprint 4 retrospective, from docs/project/retro-4.md. */
+export const RETRO_4 = {
+  start: [
+    'Branch protection on main from day one',
+    'Every change through a pull request with one reviewer',
+    'Small commits with clear messages',
+    'Updating Jira during each Sprint',
+  ],
+  stop: [
+    'Updating Jira only at the end',
+    'Large direct pushes to main (the 7 December rebuild and the “updates” commits)',
+    'Editing files on the GitHub website instead of commenting in a review',
+  ],
+  continue: [
+    'Gherkin scenarios for every key-rule change',
+    'Checking AI output with CI and review before merging',
+    'Fixing a red CI job before merging anything else',
+  ],
+  action: {
+    owner: 'Abdelaziz Amir (Scrum Master)',
+    text: 'Keep branch protection on and check that every merged pull request has a review and a green CI run.',
+  },
+};
+
 /** Everything the documentation itself still lists as "[To complete]". Shown as pending, never filled in. */
 export const PENDING = {
-  roleRotation: 'New PO and SM for Sprints 3–4',
-  ciOwner: 'CI/CD owner',
-  sprintDates: 'Sprint dates',
   velocity: 'Completed story points per Sprint / Jira burndown',
   coverage: 'Coverage % from the latest CI run (target ≥ 80%)',
-  deployedUrl: 'Deployed app URL and hosting',
-  feedback: 'Three real users, their feedback and the resulting stories',
-  retro: 'Sprint 4 retrospective (Start / Stop / Continue) and action items',
   release: 'Git tag v1.0',
 };

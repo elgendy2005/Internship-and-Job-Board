@@ -38,7 +38,12 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['shared/src/**', 'api/src/**'],
-      reporter: ['text-summary', 'html'],
+      exclude: [
+        'api/src/main.ts', // process bootstrap only (load env, connect, listen): no logic, exercised by the E2E stack
+      ],
+      reporter: ['text-summary', 'html', 'json-summary'],
+      // Course requirement: CI fails when coverage drops below 80%.
+      thresholds: { statements: 80, lines: 80 },
     },
   },
 });
