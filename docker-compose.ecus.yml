@@ -1,0 +1,56 @@
+# ecus.dev deployment: MongoDB Atlas (MONGODB_URI from .env), no bundled mongo.
+# Frontends bound to localhost only; nginx terminates TLS for set312.ecus.dev / set312-journey.ecus.dev.
+name: ijb
+services:
+  api:
+    build: { context: ., dockerfile: api/Dockerfile, target: runtime }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      ENABLE_TEST_AUTH: 'false'
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /data/storage
+    expose: ['4000']
+    volumes:
+      - media:/data/storage
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args: { API_INTERNAL_URL: 'http://api:4000' }
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      CHANGELOG_URL: ${CHANGELOG_URL}
+      PLATFORM_TIMEZONE: ${PLATFORM_TIMEZONE:-Africa/Cairo}
+    ports: ['127.0.0.1:3312:3000']
+    depends_on:
+      api: { condition: service_healthy }
+
+  changelog:
+    build:
+      context: .
+      dockerfile: changelog/Dockerfile
+      args: { API_INTERNAL_URL: 'http://api:4000' }
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      GITHUB_REPO: ${GITHUB_REPO:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    ports: ['127.0.0.1:3313:3001']
+    depends_on:
+      api: { condition: service_healthy }
+
+  tools:
+    build: { context: ., dockerfile: api/Dockerfile, target: tools }
+    profiles: ['tools']
+    env_file: .env
+    environment:
+      STORAGE_LOCAL_DIR: /data/storage
+    volumes:
+      - media:/data/storage
+
+volumes:
+  media:
