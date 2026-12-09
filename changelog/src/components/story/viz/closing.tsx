@@ -1,0 +1,192 @@
+'use client';
+
+import { useInView } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangelogEntryView } from '@ijb/shared';
+import { AI_EXAMPLE, AI_INTRO, AI_RULES, DOCKER_NOTE, LESSONS, PENDING, ROLLBACK, RUN_LOCALLY } from '@/story/doc';
+import { imageSrc } from '@/lib/images';
+import { cn, formatCalendarDate, pad2 } from '@/lib/utils';
+import { Panel, Pending, Rise, Source, useReducedMotion } from '../ui';
+
+// ---- Building it: the published chapters on the lifeline ----------------------------------
+
+/** Every published chapter as a marker: date, title, summary, one screenshot, link to the full chapter. */
+export function ChapterTimeline({ entries }: { entries: ChangelogEntryView[] }) {
+  if (!entries.length) {
+    return (
+      <Panel className="mt-10">
+        <p className="text-[14px] text-muted">
+          The chapters are served by the platform API, which is not reachable right now. Start it with npm run dev to see every chapter here.
+        </p>
+      </Panel>
+    );
+  }
+  return (
+    <ol className="mt-12 flex flex-col" data-testid="chapter-timeline">
+      {entries.map((e, i) => {
+        const img = e.images.find((x) => x.type === 'after' || x.type === 'final') ?? e.images[0];
+        return (
+          <Rise as="li" key={e.id} className="relative border-t border-line py-8 first:border-t-0" delay={Math.min(i, 3) * 0.03}>
+            <article id={`chapter-${e.slug}`} className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:gap-8" data-testid="chapter">
+              <div>
+                <p className="meta">
+                  Chapter {pad2(e.chapter)} · {formatCalendarDate(e.date)} · Sprint {e.sprint} {e.workStatus === 'in_progress' ? '· in progress' : ''}
+                </p>
+                {e.tagline ? <p className="mt-2 text-[14px] text-faint italic">{e.tagline}</p> : null}
+                <h3 className="mt-1 text-xl leading-snug font-semibold tracking-tight">{e.title}</h3>
+                <p className="mt-2 line-clamp-4 text-[14px] leading-relaxed text-muted">{e.summary}</p>
+                {e.storyIds.length ? (
+                  <p className="mt-3 flex flex-wrap gap-1">
+                    {e.storyIds.map((id) => (
+                      <span key={id} className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[10.5px] text-muted">
+                        {id}
+                      </span>
+                    ))}
+                  </p>
+                ) : null}
+                <Link href={`/features/${e.slug}`} className="mt-4 inline-flex items-center gap-1 text-[13px] text-muted hover:text-paper">
+                  Open the chapter <ArrowUpRight className="size-3.5" />
+                </Link>
+              </div>
+              {img ? (
+                <Link href={`/features/${e.slug}`} className="group relative block overflow-hidden rounded-xl border border-line bg-ink-2" style={{ aspectRatio: '16 / 10' }}>
+                  <Image
+                    src={imageSrc(img)}
+                    alt={img.alt}
+                    fill
+                    sizes="(min-width: 768px) 40vw, 90vw"
+                    className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]"
+                  />
+                </Link>
+              ) : null}
+            </article>
+          </Rise>
+        );
+      })}
+    </ol>
+  );
+}
+
+// ---- §9 Run & deploy ----------------------------------------------------------------------
+
+/** The documented local run, typed out like a terminal session. */
+export function RunTerminal() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: '-20% 0px' });
+  const reduce = useReducedMotion();
+  const [chars, setChars] = useState(0);
+  const script = RUN_LOCALLY.map((c) => c.cmd);
+  const total = script.reduce((n, c) => n + c.length + 1, 0);
+  const starts = script.reduce<number[]>((acc, c, i) => [...acc, i === 0 ? 0 : acc[i - 1]! + script[i - 1]!.length + 1], []);
+  useEffect(() => {
+    if (reduce || !inView || chars >= total) return;
+    const t = setTimeout(() => setChars((n) => n + 1), 28);
+    return () => clearTimeout(t);
+  }, [inView, chars, total, reduce]);
+  const typed = reduce ? total : chars;
+  return (
+    <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div ref={ref} className="overflow-hidden rounded-2xl border border-line bg-[oklch(0.17_0_0)] text-[oklch(0.93_0_0)]">
+        <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
+          <span className="size-2.5 rounded-full bg-white/15" />
+          <span className="size-2.5 rounded-full bg-white/15" />
+          <span className="size-2.5 rounded-full bg-white/15" />
+          <span className="ms-2 font-mono text-[11px] text-white/60">ijb-platform</span>
+        </div>
+        <pre tabIndex={0} aria-label="Running the project locally" className="min-h-[260px] overflow-x-auto p-4 font-mono text-[12.5px] leading-6">
+          {RUN_LOCALLY.map((c, i) => {
+            const n = Math.max(0, Math.min(c.cmd.length, typed - starts[i]!));
+            const done = n === c.cmd.length;
+            return (
+              <div key={c.cmd}>
+                <span className="text-white/60">$ </span>
+                {c.cmd.slice(0, n)}
+                {n > 0 && !done ? <span className="ms-px inline-block h-4 w-1.5 translate-y-0.5 animate-pulse bg-white/70" /> : null}
+                {done && c.note ? <span className="block ps-4 text-white/60">{`# ${c.note}`}</span> : null}
+              </div>
+            );
+          })}
+        </pre>
+      </div>
+      <Panel label="Deployed application · §9.1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Pending>{PENDING.deployedUrl}</Pending>
+        </div>
+        <p className="mt-4 text-[14px] leading-relaxed text-muted">
+          <span className="text-paper">Rollback.</span> {ROLLBACK}
+        </p>
+        <p className="mt-3 text-[14px] leading-relaxed text-muted">
+          <span className="text-paper">Docker.</span> {DOCKER_NOTE}
+        </p>
+        <Source>Documentation §9 · README.md · docker-compose.yml</Source>
+      </Panel>
+    </div>
+  );
+}
+
+// ---- §12 AI tools -------------------------------------------------------------------------
+
+export function AiUse() {
+  return (
+    <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <Panel label="The four rules the team followed">
+        <ol className="flex flex-col gap-3">
+          {AI_RULES.map((r, i) => (
+            <Rise as="li" key={r} delay={i * 0.07} className="flex gap-3 text-[14px] leading-relaxed">
+              <span className="meta mt-0.5 shrink-0">{pad2(i + 1)}</span>
+              {r}
+            </Rise>
+          ))}
+        </ol>
+      </Panel>
+      <Panel label="How it was checked">
+        <p className="text-[14px] leading-relaxed text-muted">{AI_INTRO}</p>
+        <p className="mt-4 border-s-2 border-paper/40 ps-4 text-[14px] leading-relaxed">{AI_EXAMPLE}</p>
+        <Source>Documentation §12 · docs/ai-log.md</Source>
+      </Panel>
+    </div>
+  );
+}
+
+// ---- §13 Lessons and what is still open ---------------------------------------------------
+
+export function Lessons() {
+  return (
+    <ol className="mt-10 flex flex-col">
+      {LESSONS.map((l, i) => (
+        <Lesson key={l} i={i} text={l} />
+      ))}
+    </ol>
+  );
+}
+
+/** The lesson in the middle of the screen is highlighted; the others stay readable, just quieter. */
+function Lesson({ i, text }: { i: number; text: string }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const centred = useInView(ref, { margin: '-35% 0px -35% 0px' });
+  return (
+    <li ref={ref} className="grid grid-cols-[48px_minmax(0,1fr)] border-t border-line py-7 first:border-t-0">
+      <span className="meta pt-2">{pad2(i + 1)}</span>
+      <p className={cn('font-display text-2xl leading-snug text-balance transition-colors duration-500 sm:text-[28px]', centred ? 'text-paper' : 'text-faint')}>{text}</p>
+    </li>
+  );
+}
+
+export function StillOpen() {
+  const items = [PENDING.roleRotation, PENDING.sprintDates, PENDING.velocity, PENDING.feedback, PENDING.retro, PENDING.coverage, PENDING.deployedUrl, PENDING.release];
+  return (
+    <Panel className="mt-14" label="Still marked “to complete” in the documentation">
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {items.map((t) => (
+          <li key={t} className={cn('flex items-start gap-2 text-[13.5px] leading-snug text-muted')}>
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full border border-tick" /> {t}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-[13px] text-faint">This journey shows them as pending until the team records them; it never fills them in.</p>
+    </Panel>
+  );
+}

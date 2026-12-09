@@ -1,111 +1,263 @@
-import { ArrowDown } from 'lucide-react';
-import { ChapterRail } from '@/components/chapter-rail';
-import { Chapter } from '@/components/chapter';
-import { GitHubFeed } from '@/components/github-feed';
-import { CountUp, Parallax, Reveal } from '@/components/motion';
-import { LogoMark } from '@/components/site';
-import { TeamChapter } from '@/components/team';
+import { STORIES, TOTAL_STORY_POINTS, type JourneyData } from '@ijb/shared';
+import { ActSection } from '@/components/story/act';
+import { StoryFrame } from '@/components/story/frame';
+import { Rise, Source } from '@/components/story/ui';
+import { RequestPath, Projects } from '@/components/story/viz/architecture';
+import { Backlog, Estimation } from '@/components/story/viz/backlog';
+import { AiUse, ChapterTimeline, Lessons, RunTerminal, StillOpen } from '@/components/story/viz/closing';
+import { EpicFlow, Opening, ScatteredToBoard, Users, type Milestone } from '@/components/story/viz/opening';
+import { PullRequestFlow, SprintLoop, SprintNotes } from '@/components/story/viz/process';
+import { CiPipeline, Coverage, GherkinReplay, TestPyramid } from '@/components/story/viz/quality';
+import { DeadlineClock, DuplicateDemo, Enforcement, StateMachine } from '@/components/story/viz/rules';
+import { AbdelazizMoment, AlaaMoment, AmrMoment, ElbarazanyMoment, ElGendyMoment, MemberMoment, PullRequestRail } from '@/components/story/viz/team';
 import { getJourney } from '@/lib/data';
-import { formatCalendarDate } from '@/lib/utils';
+import { ACTS, BEYOND_MVP, PROBLEM, SUMMARY, VISION } from '@/story/doc';
+import { evidence, latestRun, memberHistory, prByNumber, pullRequests } from '@/story/evidence';
 
 export const dynamic = 'force-dynamic';
 
+const act = (id: string) => {
+  const i = ACTS.findIndex((a) => a.id === id);
+  return { act: ACTS[i]!, n: i + 1 };
+};
+
+/** Calendar day of an ISO instant in Cairo, e.g. "9 Dec 2026". */
+const cairoDay = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Cairo',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(iso));
+
+async function loadJourney(): Promise<JourneyData | null> {
+  try {
+    return await getJourney();
+  } catch {
+    return null; // the story still renders from the documentation and the repository
+  }
+}
+
 export default async function JourneyPage() {
-  const { entries, team, stats } = await getJourney();
-  const chapters = entries.filter((e) => e.category !== 'release' || e.workStatus !== 'planned');
-  const teamIndex = chapters.findIndex((e) => e.sprint >= 2);
-  const before = teamIndex === -1 ? chapters : chapters.slice(0, teamIndex);
-  const after = teamIndex === -1 ? [] : chapters.slice(teamIndex);
-  const rail = chapters.map((e) => ({ id: `chapter-${e.slug}`, chapter: e.chapter, title: e.title, sprint: e.sprint, date: e.date, status: e.workStatus }));
+  const journey = await loadJourney();
+  const entries = (journey?.entries ?? []).filter((e) => e.category !== 'release' || e.workStatus !== 'planned');
+  const team = journey?.team ?? [];
+  const roleOf = (slug: string) =>
+    team
+      .find((m) => m.slug === slug)
+      ?.roles.map((r) => (r.fromSprint ? `${r.role} (from Sprint ${r.fromSprint})` : r.role))
+      .join(' · ') ?? 'Developer';
+
+  const vitest = latestRun('vitest');
+  const bdd = latestRun('bdd');
+  const sprint0 = memberHistory('ahmed-elgendy')?.byDay['2026-11-26'] ?? 0;
+  const built = memberHistory('ahmed-elbarazany')?.byDay['2026-12-07'] ?? 0;
+  const pr = (n: number) => prByNumber(n);
+
+  const milestones: Milestone[] = [
+    {
+      date: '13 Nov 2026',
+      label: 'Backlog estimated',
+      detail: `${STORIES.length} stories, ${TOTAL_STORY_POINTS} story points, IJB-10 as the 2-point reference.`,
+    },
+    {
+      date: '26 Nov 2026',
+      label: 'Sprint 0 and weekly labs',
+      detail: `${sprint0} commits: the first skeleton, CI, Docker, Lab 6 and Week 5 (PRs #1, #2).`,
+    },
+    {
+      date: '7 Dec 2026',
+      label: 'The platform is built',
+      detail: `${built} commits: the NestJS API, the web app, this journey and the tests.`,
+    },
+    ...(pr(3)
+      ? [
+          {
+            date: cairoDay(pr(3)!.mergedAt),
+            label: 'CI fixed, labs restored',
+            detail: 'PR #3, reviewed by two teammates.',
+          },
+        ]
+      : []),
+    ...(pr(7)
+      ? [
+          {
+            date: cairoDay(pr(7)!.mergedAt),
+            label: 'Team stories merged',
+            detail: 'PRs #5, #6 and #7: IJB-19, IJB-20 and IJB-6, each reviewed.',
+          },
+        ]
+      : []),
+  ];
 
   const figures = [
-    { label: 'Team members', value: stats.teamSize },
-    { label: 'Days documented', value: stats.days },
-    { label: 'Milestones completed', value: stats.milestones, of: stats.totalMilestones },
-    { label: 'User stories delivered', value: stats.storiesCompleted, of: stats.totalStories },
-    { label: 'Releases', value: stats.releases },
+    {
+      label: 'Team members',
+      value: team.length || evidence.git.members.length,
+    },
+    { label: 'User stories', value: STORIES.length },
+    { label: 'Story points', value: TOTAL_STORY_POINTS },
+    {
+      label: 'Gherkin scenarios',
+      value: evidence.gherkin.scenarioRuns,
+      note: bdd ? `all passed · ${bdd.date}` : undefined,
+    },
+    {
+      label: 'Automated tests',
+      value: vitest?.vitest.tests ?? 0,
+      note: vitest ? `Vitest · ${vitest.date}` : undefined,
+    },
+    { label: 'Merged pull requests', value: pullRequests.length },
   ];
 
   return (
-    <>
-      <section className="relative overflow-hidden border-b border-line" aria-labelledby="hero-title">
-        <div className="grain pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_30%_0%,black,transparent_70%)]" />
-        <div className="wrap relative pt-20 pb-24 sm:pt-28">
-          <Reveal>
-            <div className="flex items-center gap-3">
-              <LogoMark className="size-9" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-faint">SET 312 · Group 2 · Development journey</span>
-            </div>
-            <h1 id="hero-title" className="mt-10 max-w-5xl font-display text-5xl leading-[0.98] text-balance sm:text-7xl lg:text-[88px]">
-              From an Idea to a Complete <em className="text-amber not-italic">Internship Platform.</em>
-            </h1>
-            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted text-pretty sm:text-xl">
-              An engineering journey documenting every decision, feature, iteration, and improvement behind our Internship &amp; Job Board.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.1} className="mt-14">
-            <ul className="flex flex-wrap gap-x-6 gap-y-3">
-              {team.map((m) => (
-                <li key={m.id} className="text-sm">
-                  <span className="text-paper">{m.name}</span> <span className="text-faint">· {m.roles[0]?.role}</span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-
-          <Reveal delay={0.15} className="mt-14">
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5" data-testid="hero-stats">
-              {figures.map((f) => (
-                <div key={f.label} className="bg-ink-2 p-5">
-                  <dt className="text-xs text-faint">{f.label}</dt>
-                  <dd className="mt-2 font-display text-4xl">
-                    <CountUp value={f.value} />
-                    {f.of !== undefined ? <span className="text-lg text-faint"> / {f.of}</span> : null}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {stats.firstDate && stats.lastDate ? (
-              <p className="mt-4 font-mono text-[11px] text-faint">
-                {formatCalendarDate(stats.firstDate)} → {formatCalendarDate(stats.lastDate)} · {stats.screenshots} screenshots · figures computed from published entries
-              </p>
-            ) : null}
-          </Reveal>
-
-          <a href={rail[0] ? `#${rail[0].id}` : '#main'} className="group mt-16 inline-flex items-center gap-3 text-sm text-muted hover:text-paper">
-            <span className="flex size-10 items-center justify-center rounded-full border border-line transition-colors group-hover:border-amber">
-              <ArrowDown className="size-4 animate-bounce group-hover:text-amber motion-reduce:animate-none" />
-            </span>
-            Explore the journey
-          </a>
-        </div>
-        <Parallax className="pointer-events-none absolute -end-24 top-24 hidden select-none font-display text-[360px] leading-none text-paper/[0.03] xl:block" distance={80}>
-          <span aria-hidden>{String(entries.length).padStart(2, '0')}</span>
-        </Parallax>
+    <StoryFrame acts={ACTS}>
+      {/* 01 · Opening */}
+      <section id="start" data-act className="relative">
+        <Opening
+          summary={SUMMARY}
+          team={(team.length ? team : evidence.git.members).map((m) => ({
+            name: m.name,
+            role: 'roles' in m ? (m.roles[0]?.role ?? 'Developer') : 'Developer',
+          }))}
+          milestones={milestones}
+          figures={figures}
+        />
       </section>
 
-      {chapters.length ? (
-        <div className="wrap grid gap-10 pt-6 lg:grid-cols-[230px_1fr] lg:gap-16">
-          <aside className="contents lg:block lg:pt-16">
-            <ChapterRail items={rail} />
-          </aside>
-          <div className="min-w-0">
-            {before.map((e) => (
-              <Chapter key={e.id} entry={e} />
-            ))}
-            {team.length ? <TeamChapter team={team} entries={entries} /> : null}
-            {after.map((e) => (
-              <Chapter key={e.id} entry={e} />
-            ))}
-            <GitHubFeed />
-          </div>
+      <ActSection {...act('problem')} title="Openings were everywhere. Applications were nowhere." lead={PROBLEM}>
+        <ScatteredToBoard />
+        <Rise className="mt-10 max-w-3xl">
+          <p className="meta">Product vision</p>
+          <p className="mt-2 text-[17px] leading-relaxed text-pretty">{VISION}</p>
+        </Rise>
+        <Users />
+        <Source>Documentation §2 · docs/project/vision.md</Source>
+      </ActSection>
+
+      <ActSection
+        {...act('scope')}
+        title="Four epics, one journey for an internship."
+        lead="The project brief defines four MVP epics. Together they move one internship from a company to a student’s offer."
+      >
+        <EpicFlow />
+        <Rise className="mt-8 text-[14px] text-muted">{BEYOND_MVP}</Rise>
+        <Source>Documentation §3.1, §3.3</Source>
+      </ActSection>
+
+      <ActSection
+        {...act('rule')}
+        title="The key rule, enforced in code and proven by scenarios."
+        lead="Applications close at the end of the deadline day, a student can apply only once per posting, and a status only moves forward. Every demo below uses the real rule functions from the shared package and the real values from the feature files."
+      >
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <DeadlineClock />
+          <DuplicateDemo />
+          <StateMachine />
         </div>
-      ) : (
-        <div className="wrap py-24 text-muted">
-          No chapters have been published yet. The Owner publishes entries from the platform&apos;s changelog CMS (or run <code>npm run changelog:import</code>).
+        <Enforcement />
+        <Source>Documentation §3.2, §7</Source>
+      </ActSection>
+
+      <ActSection
+        {...act('backlog')}
+        title="Fifteen stories on one map."
+        lead="Stories were grouped into the five activities of the story map. Everything above the dashed line is the MVP."
+      >
+        <Backlog />
+      </ActSection>
+
+      <ActSection
+        {...act('estimation')}
+        title="Sized against one reference story."
+        lead="Relative estimation on the Fibonacci scale, then a forecast that spreads the MVP over three Sprints."
+      >
+        <Estimation />
+      </ActSection>
+
+      <ActSection {...act('process')} title="One loop, five Sprints." lead="Each Sprint had a goal, a Jira Sprint, a review and a retrospective. Scroll to move through them.">
+        <SprintLoop />
+        <SprintNotes />
+      </ActSection>
+
+      <ActSection
+        {...act('dod')}
+        title="Nothing is done until it passes the gate."
+        lead="Every story is developed on its own branch and reaches main only through a reviewed pull request. Here is one real pull request making that trip."
+      >
+        <div className="mt-12">
+          <PullRequestFlow number={5} />
         </div>
-      )}
-    </>
+      </ActSection>
+
+      <ActSection
+        {...act('architecture')}
+        title="Three deployable projects and one contract."
+        lead="Follow a single application request through the system. Each step is one layer from the documentation."
+      >
+        <RequestPath />
+        <Projects />
+      </ActSection>
+
+      <ActSection
+        {...act('build')}
+        title="Built chapter by chapter."
+        lead="The published chapters of this journey, in order. Each one has the story, the technical details, the tests and the screenshots."
+      >
+        <ChapterTimeline entries={entries} />
+      </ActSection>
+
+      <ActSection
+        {...act('quality')}
+        title="Tested at every level."
+        lead="From strict types to a browser driving the full hiring journey. The numbers are from the latest recorded run, with its date."
+      >
+        <TestPyramid />
+        <GherkinReplay />
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <Coverage />
+          <CiPipeline />
+        </div>
+      </ActSection>
+
+      <ActSection
+        {...act('team')}
+        title="Five people, their own work."
+        lead="Each moment is built from the member’s commits, pull requests and reviews, next to what the project documentation says they contributed."
+      >
+        <PullRequestRail />
+        <div className="mt-6">
+          <MemberMoment slug="ahmed-elgendy" role={roleOf('ahmed-elgendy')}>
+            <ElGendyMoment />
+          </MemberMoment>
+          <MemberMoment slug="ahmed-elbarazany" role={roleOf('ahmed-elbarazany')}>
+            <ElbarazanyMoment />
+          </MemberMoment>
+          <MemberMoment slug="abdelaziz-amir" role={roleOf('abdelaziz-amir')}>
+            <AbdelazizMoment />
+          </MemberMoment>
+          <MemberMoment slug="mohamed-alaa" role={roleOf('mohamed-alaa')}>
+            <AlaaMoment />
+          </MemberMoment>
+          <MemberMoment slug="mohamed-amr" role={roleOf('mohamed-amr')}>
+            <AmrMoment />
+          </MemberMoment>
+        </div>
+        <Source>Documentation §10 · git history (npm run journey:evidence) · content/pull-requests.json</Source>
+      </ActSection>
+
+      <ActSection {...act('run')} title="Run it, ship it, roll it back." lead="Node.js 22 LTS and npm are all that is needed locally; Docker Compose starts the whole stack.">
+        <RunTerminal />
+      </ActSection>
+
+      <ActSection {...act('ai')} title="AI as a tool, never as an excuse." lead="Where AI helped, and the rules that kept every change explainable.">
+        <AiUse />
+      </ActSection>
+
+      <ActSection {...act('lessons')} title="What we would keep, and what we would change." lead="From the Sprint 4 retrospective section of the documentation.">
+        <Lessons />
+        <StillOpen />
+      </ActSection>
+    </StoryFrame>
   );
 }

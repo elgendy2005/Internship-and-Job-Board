@@ -47,6 +47,21 @@ the same server-side rules (the E2E server seeds only the owner email, one offic
 
 ## Latest recorded results
 
+Run locally on **9 December 2026** (commit `9034eff` plus the Development Journey story; Windows 11, Node 24):
+
+| Check | Result |
+|---|---|
+| `npx vitest run` | ✅ 15 files, **198 tests passed** (112 unit + 67 integration + 19 API HTTP) |
+| Coverage (`shared/src` + `api/src`) | statements 61.04% · branches 57.61% · functions 55.26% · lines 64.89% — below the 80% target from the brief |
+| `npm run bdd` | ✅ **27 scenarios / 148 steps passed** (after PRs #5 and #6 added the CV link and second-internship scenarios) |
+| `npm run test:e2e` | ✅ **24 / 24 passed**: the 10-step hiring journey, 8 experience and accessibility checks, and 6 Development Journey checks (every act renders with the chapters from the API; the deadline, CV link and slug demos run the real shared functions; the guide toggles; axe in light and dark) |
+| `npm run typecheck`, `npm run lint` | ✅ exit 0 |
+
+On this machine VS Code's port forwarding held port 3100 after one run, which made Playwright wait for a server that never answered;
+the suite was run with `E2E_PORT=3200 E2E_JOURNEY_PORT=3201 E2E_API_PORT=4200`.
+
+### Earlier result (7 December 2026)
+
 Run locally on **7 December 2026** after the v0.3.0 split (Windows 11, Node 24.16):
 
 | Check | Result |

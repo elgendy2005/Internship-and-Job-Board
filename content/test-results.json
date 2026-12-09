@@ -1,0 +1,19 @@
+{
+  "_note": "Results of real runs on the development machine (Windows 11, Node 24). Update this file only from an actual run; the Development Journey shows these numbers with their date.",
+  "runs": [
+    {
+      "date": "2026-12-09",
+      "commit": "9034eff",
+      "where": "local",
+      "vitest": { "files": 15, "tests": 198, "passed": 198, "unit": 112, "integration": 67, "api": 19 },
+      "bdd": { "scenarios": 27, "steps": 148, "passed": 27 },
+      "coverage": { "scope": "shared/src + api/src", "statements": 61.04, "branches": 57.61, "functions": 55.26, "lines": 64.89, "target": 80 }
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "6941b42",
+      "where": "local",
+      "e2e": { "tests": 18, "passed": 18, "note": "10-step hiring journey through the API + 8 experience and accessibility checks" }
+    }
+  ]
+}

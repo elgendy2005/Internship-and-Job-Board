@@ -1,0 +1,1835 @@
+{
+  "generatedFrom": {
+    "refs": [
+      "main",
+      "origin/archive/main-before-ijb"
+    ],
+    "head": "9034eff"
+  },
+  "gherkin": {
+    "features": [
+      {
+        "file": "access_control.feature",
+        "name": "Access control and tenant isolation",
+        "tags": [
+          "security",
+          "IJB-5",
+          "IJB-23"
+        ],
+        "description": [
+          "Roles come only from trusted server-side data, and each company sees only its own applicants."
+        ],
+        "background": [],
+        "scenarios": [
+          {
+            "name": "A recruiter cannot see another company's applicants",
+            "outline": false,
+            "steps": [
+              "Given an application currently in status \"APPLIED\"",
+              "And a recruiter from a different company",
+              "When that recruiter lists applicants for the internship",
+              "Then the request fails with \"NOT_FOUND\""
+            ],
+            "examples": null,
+            "runs": 1
+          },
+          {
+            "name": "An unverified email on a recruiter allowlist does not grant the recruiter role",
+            "outline": false,
+            "steps": [
+              "Given the company \"Acme Robotics\" authorizes the email \"hr@acme.test\"",
+              "When someone signs in with Google as \"hr@acme.test\" without a verified email",
+              "Then they are signed in with the role \"STUDENT\""
+            ],
+            "examples": null,
+            "runs": 1
+          },
+          {
+            "name": "A verified email on a recruiter allowlist grants the recruiter role",
+            "outline": false,
+            "steps": [
+              "Given the company \"Acme Robotics\" authorizes the email \"hr@acme.test\"",
+              "When someone signs in with Google as \"hr@acme.test\" with a verified email",
+              "Then they are signed in with the role \"RECRUITER\""
+            ],
+            "examples": null,
+            "runs": 1
+          }
+        ],
+        "runs": 3
+      },
+      {
+        "file": "application_deadline.feature",
+        "name": "Enforce the internship application deadline",
+        "tags": [
+          "IJB-21"
+        ],
+        "description": [
+          "As a recruiter",
+          "I want applications to close at the deadline",
+          "So that late applications are excluded"
+        ],
+        "background": [
+          "Given an approved internship whose deadline is \"2027-01-15\" in the \"Africa/Cairo\" timezone",
+          "And a signed-in student"
+        ],
+        "scenarios": [
+          {
+            "name": "Applying on the last minute of the deadline day is accepted",
+            "outline": false,
+            "steps": [
+              "When the student applies with CV link \"https://example.com/cv.pdf\" at \"2027-01-15T23:59:00+02:00\"",
+              "Then the application is created with status \"APPLIED\""
+            ],
+            "examples": null,
+            "runs": 1
+          },
+          {
+            "name": "Applying after the deadline day has ended is rejected",
+            "outline": false,
+            "steps": [
+              "When the student applies with CV link \"https://example.com/cv.pdf\" at \"2027-01-16T00:00:00+02:00\"",
+              "Then the application is rejected with \"Applications for this internship are closed.\"",
+              "And no application exists for that student"
+            ],
+            "examples": null,
+            "runs": 1
+          }
+        ],
+        "runs": 2
+      },
+      {
+        "file": "apply_cv_link.feature",
+        "name": "Apply for an internship using a CV link",
+        "tags": [
+          "IJB-19"
+        ],
+        "description": [
+          "As a student",
+          "I want to apply with a CV link",
+          "So that the recruiter can review my application"
+        ],
+        "background": [
+          "Given an approved internship whose deadline is \"2027-01-31\" in the \"Africa/Cairo\" timezone",
+          "And a signed-in student"
+        ],
+        "scenarios": [
+          {
+            "name": "A safe https CV link creates the application",
+            "outline": false,
+            "steps": [
+              "When the student applies with CV link \"https://example.com/my-cv.pdf\" at \"2026-12-10T10:00:00+02:00\"",
+              "Then the application is created with status \"APPLIED\""
+            ],
+            "examples": null,
+            "runs": 1
+          },
+          {
+            "name": "An unsafe or invalid CV link is rejected (<case>)",
+            "outline": true,
+            "steps": [
+              "When the student applies with CV link \"<cv_link>\" at \"2026-12-10T10:00:00+02:00\"",
+              "Then the application is rejected with \"Please correct the highlighted fields.\"",
+              "And the CV link error is \"<reason>\"",
+              "And no application exists for that student"
+            ],
+            "examples": {
+              "header": [
+                "case",
+                "cv_link",
+                "reason"
+              ],
+              "rows": [
+                [
+                  "empty link",
+                  "",
+                  "Enter a link."
+                ],
+                [
+                  "not a link",
+                  "not a url",
+                  "Enter a valid link starting with https://"
+                ],
+                [
+                  "plain http",
+                  "http://example.com/cv.pdf",
+                  "Only secure https:// links are accepted."
+                ],
+                [
+                  "javascript link",
+                  "javascript:alert(1)",
+                  "Only secure https:// links are accepted."
+                ],
+                [
+                  "local address",
+                  "https://localhost/cv.pdf",
+                  "Links to local or internal addresses are not allowed."
+                ],
+                [
+                  "private network IP",
+                  "https://192.168.1.5/cv.pdf",
+                  "Links to private network addresses are not allowed."
+                ]
+              ]
+            },
+            "runs": 6
+          }
+        ],
+        "runs": 7
+      },
+      {
+        "file": "duplicate_application.feature",
+        "name": "Prevent duplicate applications",
+        "tags": [
+          "IJB-20"
+        ],
+        "description": [
+          "As a student",
+          "I want a clear message if I already applied",
+          "So that I do not submit the same application twice"
+        ],
+        "background": [],
+        "scenarios": [
+          {
+            "name": "A second application to the same internship is rejected",
+            "outline": false,
+            "steps": [
+              "Given an approved internship whose deadline is \"2027-01-31\" in the \"Africa/Cairo\" timezone",
+              "And a signed-in student",
+              "And the student has already applied to the internship",
+              "When the student applies with CV link \"https://example.com/cv-v2.pdf\" at \"2026-12-10T10:00:00+02:00\"",
+              "Then the application is rejected with \"You have already applied to this internship.\"",
+              "And exactly 1 application exists for that student and internship"
+            ],
+            "examples": null,
+            "runs": 1
+          },
+          {
+            "name": "Applying to a different internship is still allowed",
+            "outline": false,
+            "steps": [
+              "Given an approved internship whose deadline is \"2027-01-31\" in the \"Africa/Cairo\" timezone",
+              "And a signed-in student",
+              "And the student has already applied to the internship",
+              "And a second approved internship whose deadline is \"2027-02-28\"",
+              "When the student applies with CV link \"https://example.com/cv.pdf\" at \"2026-12-10T10:00:00+02:00\"",
+              "Then the application is created with status \"APPLIED\"",
+              "And the student has 2 applications in total"
+            ],
+            "examples": null,
+            "runs": 1
+          }
+        ],
+        "runs": 2
+      },
+      {
+        "file": "posting_approval.feature",
+        "name": "Career Office approval controls what students can see",
+        "tags": [
+          "IJB-11",
+          "IJB-15",
+          "IJB-8"
+        ],
+        "description": [
+          "As a Career Office reviewer",
+          "I want to approve or reject pending postings",
+          "So that only approved opportunities are published"
+        ],
+        "background": [
+          "Given a recruiter has submitted the internship \"Embedded Systems Intern\""
+        ],
+        "scenarios": [
+          {
+            "name": "A pending posting is hidden from students",
+            "outline": false,
+            "steps": [
+              "Then students cannot find \"Embedded Systems Intern\""
+            ],
+            "examples": null,
+            "runs": 1
+          },
+          {
+            "name": "Approving a posting publishes it",
+            "outline": false,
+            "steps": [
+              "When the Career Office approves \"Embedded Systems Intern\"",
+              "Then students can find \"Embedded Systems Intern\""
+            ],
+            "examples": null,
+            "runs": 1
+          },
+          {
+            "name": "Rejecting without a reason is not allowed",
+            "outline": false,
+            "steps": [
+              "When the Career Office rejects \"Embedded Systems Intern\" with reason \"\"",
+              "Then the review is refused",
+              "And \"Embedded Systems Intern\" is still pending"
+            ],
+            "examples": null,
+            "runs": 1
+          },
+          {
+            "name": "Rejecting with a reason keeps the posting hidden and informs the recruiter",
+            "outline": false,
+            "steps": [
+              "When the Career Office rejects \"Embedded Systems Intern\" with reason \"Please add the weekly hours and stipend.\"",
+              "Then students cannot find \"Embedded Systems Intern\"",
+              "And the recruiter sees the rejection reason \"Please add the weekly hours and stipend.\""
+            ],
+            "examples": null,
+            "runs": 1
+          }
+        ],
+        "runs": 4
+      },
+      {
+        "file": "status_transitions.feature",
+        "name": "Validate application status transitions",
+        "tags": [
+          "IJB-24",
+          "IJB-25"
+        ],
+        "description": [
+          "As a recruiter",
+          "I want invalid status changes to be blocked",
+          "So that every application follows the hiring workflow"
+        ],
+        "background": [],
+        "scenarios": [
+          {
+            "name": "Moving an application from <from> to <to> is <result>",
+            "outline": true,
+            "steps": [
+              "Given an application currently in status \"<from>\"",
+              "When the recruiter of the company changes its status to \"<to>\"",
+              "Then the change is <result>",
+              "And the application status is \"<final>\""
+            ],
+            "examples": {
+              "header": [
+                "from",
+                "to",
+                "result",
+                "final"
+              ],
+              "rows": [
+                [
+                  "APPLIED",
+                  "SHORTLISTED",
+                  "accepted",
+                  "SHORTLISTED"
+                ],
+                [
+                  "SHORTLISTED",
+                  "INTERVIEW",
+                  "accepted",
+                  "INTERVIEW"
+                ],
+                [
+                  "INTERVIEW",
+                  "OFFER",
+                  "accepted",
+                  "OFFER"
+                ],
+                [
+                  "APPLIED",
+                  "REJECTED",
+                  "accepted",
+                  "REJECTED"
+                ],
+                [
+                  "INTERVIEW",
+                  "REJECTED",
+                  "accepted",
+                  "REJECTED"
+                ],
+                [
+                  "APPLIED",
+                  "OFFER",
+                  "rejected",
+                  "APPLIED"
+                ],
+                [
+                  "INTERVIEW",
+                  "APPLIED",
+                  "rejected",
+                  "INTERVIEW"
+                ],
+                [
+                  "REJECTED",
+                  "SHORTLISTED",
+                  "rejected",
+                  "REJECTED"
+                ],
+                [
+                  "OFFER",
+                  "REJECTED",
+                  "rejected",
+                  "OFFER"
+                ]
+              ]
+            },
+            "runs": 9
+          }
+        ],
+        "runs": 9
+      }
+    ],
+    "scenarioRuns": 27,
+    "scenarios": 14
+  },
+  "git": {
+    "totalCommits": 80,
+    "days": [
+      "2026-11-26",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09"
+    ],
+    "members": [
+      {
+        "slug": "ahmed-elgendy",
+        "name": "Ahmed ElGendy",
+        "commits": 60,
+        "insertions": 11892,
+        "deletions": 605,
+        "firstDate": "2026-11-26",
+        "lastDate": "2026-12-08",
+        "byArea": {
+          "platform": 9,
+          "tests": 2,
+          "docs": 3,
+          "devops": 3,
+          "coursework": 47
+        },
+        "byDay": {
+          "2026-11-26": 58,
+          "2026-12-08": 2
+        },
+        "commitList": [
+          {
+            "hash": "000e2ad",
+            "date": "2026-11-26",
+            "subject": "chore: week5 setup",
+            "files": 3,
+            "insertions": 55,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "009f173",
+            "date": "2026-11-26",
+            "subject": "docs: move A1 answer and add coverage screenshot",
+            "files": 2,
+            "insertions": 0,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "0bcdf82",
+            "date": "2026-11-26",
+            "subject": "test: rule 4 drop course (red)",
+            "files": 1,
+            "insertions": 7,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "0cff7a8",
+            "date": "2026-11-26",
+            "subject": "test: BDD drop scenario (red)",
+            "files": 1,
+            "insertions": 6,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "15dab84",
+            "date": "2026-11-26",
+            "subject": "feat(db): add SQLite schema and seed script",
+            "files": 5,
+            "insertions": 181,
+            "deletions": 2,
+            "areas": [
+              "platform"
+            ]
+          },
+          {
+            "hash": "15f8c2f",
+            "date": "2026-11-26",
+            "subject": "chore: initialize Node project and folder structure",
+            "files": 7,
+            "insertions": 57,
+            "deletions": 0,
+            "areas": [
+              "platform",
+              "docs"
+            ]
+          },
+          {
+            "hash": "1bbaa53",
+            "date": "2026-11-26",
+            "subject": "feat(server): add Express app with health endpoint",
+            "files": 6,
+            "insertions": 1337,
+            "deletions": 1,
+            "areas": [
+              "platform"
+            ]
+          },
+          {
+            "hash": "1c61964",
+            "date": "2026-11-26",
+            "subject": "test: rule 1 register adds hours (red)",
+            "files": 1,
+            "insertions": 9,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "1c8c282",
+            "date": "2026-11-26",
+            "subject": "feat: rule 2 max 18 hours (green)",
+            "files": 1,
+            "insertions": 4,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "25d76e0",
+            "date": "2026-11-26",
+            "subject": "refactor: extract fee policy classes (SRP)",
+            "files": 1,
+            "insertions": 27,
+            "deletions": 13,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "3069344",
+            "date": "2026-11-26",
+            "subject": "docs: C1 code smells table",
+            "files": 1,
+            "insertions": 9,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "32506b9",
+            "date": "2026-11-26",
+            "subject": "refactor: use MAX_HOURS in error message",
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "33f9f71",
+            "date": "2026-11-26",
+            "subject": "test: invoice uses injected writer (red)",
+            "files": 1,
+            "insertions": 15,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "3c0bf34",
+            "date": "2026-11-26",
+            "subject": "test: sibling policy 25% off (red)",
+            "files": 1,
+            "insertions": 7,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "3fb6f01",
+            "date": "2026-11-26",
+            "subject": "docs: before/after table and pairing reflection",
+            "files": 1,
+            "insertions": 22,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "40f644e",
+            "date": "2026-11-26",
+            "subject": "docs: ruff and pylint output before refactoring",
+            "files": 1,
+            "insertions": 269,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "48fe5ed",
+            "date": "2026-11-26",
+            "subject": "docs: lab6 git log",
+            "files": 1,
+            "insertions": 28,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "4f5098d",
+            "date": "2026-11-26",
+            "subject": "Refactor step 4: rate table instead of if/elif (C901, E711, E712)",
+            "files": 1,
+            "insertions": 20,
+            "deletions": 24,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "51a12cf",
+            "date": "2026-11-26",
+            "subject": "Refactor step 6: report returns text instead of printing",
+            "files": 1,
+            "insertions": 10,
+            "deletions": 6,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "5681f78",
+            "date": "2026-11-26",
+            "subject": "feat: add SiblingPolicy (green)",
+            "files": 1,
+            "insertions": 7,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "57d9fd9",
+            "date": "2026-11-26",
+            "subject": "test: characterization tests for fees (before refactoring)",
+            "files": 2,
+            "insertions": 106,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "593e71c",
+            "date": "2026-11-26",
+            "subject": "feat(client): add React app shell with placeholder routes",
+            "files": 10,
+            "insertions": 1207,
+            "deletions": 4,
+            "areas": [
+              "platform"
+            ]
+          },
+          {
+            "hash": "597b24e",
+            "date": "2026-11-26",
+            "subject": "docs: coverage report and A1 answer",
+            "files": 1,
+            "insertions": 5,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "5b9f73d",
+            "date": "2026-11-26",
+            "subject": "feat: rule 3 no duplicate course (green)",
+            "files": 1,
+            "insertions": 3,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "5e0e3ad",
+            "date": "2026-11-26",
+            "subject": "docs: findings table, extra smells and hidden bug",
+            "files": 1,
+            "insertions": 32,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "5e7a9fa",
+            "date": "2026-11-26",
+            "subject": "test(bdd): add Cucumber setup and health scenario",
+            "files": 6,
+            "insertions": 1055,
+            "deletions": 9,
+            "areas": [
+              "platform",
+              "tests"
+            ]
+          },
+          {
+            "hash": "5f0d889",
+            "date": "2026-11-26",
+            "subject": "Refactor step 3: named constants and StudentType enum (PLR2004)",
+            "files": 1,
+            "insertions": 34,
+            "deletions": 16,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "62edf79",
+            "date": "2026-11-26",
+            "subject": "feat: drop unregistered course raises error (green)",
+            "files": 1,
+            "insertions": 2,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "66270f7",
+            "date": "2026-11-26",
+            "subject": "docs: add week 4 backlog, estimation and forecast",
+            "files": 6,
+            "insertions": 558,
+            "deletions": 0,
+            "areas": [
+              "docs"
+            ]
+          },
+          {
+            "hash": "6726682",
+            "date": "2026-11-26",
+            "subject": "refactor: replace if/elif with POLICIES lookup (OCP)",
+            "files": 1,
+            "insertions": 10,
+            "deletions": 9,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "6a63783",
+            "date": "2026-11-26",
+            "subject": "Refactor step 5: immutable extras default and Course dataclass (B006)",
+            "files": 1,
+            "insertions": 6,
+            "deletions": 2,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "6fa59a8",
+            "date": "2026-11-26",
+            "subject": "test: rule 2 max 18 hours (red)",
+            "files": 1,
+            "insertions": 9,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "6fe0cb1",
+            "date": "2026-11-26",
+            "subject": "Refactor step 7: fix hidden bug, every student gets a fee",
+            "files": 4,
+            "insertions": 44,
+            "deletions": 34,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "70e375a",
+            "date": "2026-11-26",
+            "subject": "test: rule 3 no duplicate course (red)",
+            "files": 1,
+            "insertions": 8,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "76b9b4d",
+            "date": "2026-11-26",
+            "subject": "test: drop unregistered course raises error (red)",
+            "files": 1,
+            "insertions": 8,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "7961fec",
+            "date": "2026-11-26",
+            "subject": "chore: add Dockerfile",
+            "files": 2,
+            "insertions": 61,
+            "deletions": 0,
+            "areas": [
+              "devops"
+            ]
+          },
+          {
+            "hash": "84365eb",
+            "date": "2026-11-26",
+            "subject": "test: add health and DB constraint tests",
+            "files": 6,
+            "insertions": 878,
+            "deletions": 3,
+            "areas": [
+              "platform",
+              "tests"
+            ]
+          },
+          {
+            "hash": "886e123",
+            "date": "2026-11-26",
+            "subject": "feat: rule 4 drop course (green)",
+            "files": 1,
+            "insertions": 4,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "8b53955",
+            "date": "2026-11-26",
+            "subject": "Refactor step 2: rename to clear names (N802)",
+            "files": 1,
+            "insertions": 30,
+            "deletions": 28,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "9b6426e",
+            "date": "2026-11-26",
+            "subject": "test: BDD registration feature from handout",
+            "files": 2,
+            "insertions": 77,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "9e85cbe",
+            "date": "2026-11-26",
+            "subject": "chore: add ESLint config",
+            "files": 4,
+            "insertions": 3663,
+            "deletions": 396,
+            "areas": [
+              "platform"
+            ]
+          },
+          {
+            "hash": "a1735aa",
+            "date": "2026-11-26",
+            "subject": "Add letter_grade",
+            "files": 2,
+            "insertions": 34,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "a56ae45",
+            "date": "2026-11-26",
+            "subject": "docs: move findings to docs/week5",
+            "files": 1,
+            "insertions": 0,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "a5cd6bb",
+            "date": "2026-11-26",
+            "subject": "chore: lab6 setup",
+            "files": 4,
+            "insertions": 34,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "b353494",
+            "date": "2026-11-26",
+            "subject": "docs: move smells table to docs/lab6",
+            "files": 1,
+            "insertions": 0,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "b648b41",
+            "date": "2026-11-26",
+            "subject": "Refactor step 1: remove dead code (F401, F841, ARG001)",
+            "files": 1,
+            "insertions": 6,
+            "deletions": 11,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "c1167ff",
+            "date": "2026-11-26",
+            "subject": "feat: BDD drop step (green)",
+            "files": 2,
+            "insertions": 7,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "c128822",
+            "date": "2026-11-26",
+            "subject": "refactor: inject invoice writer (DIP) (green)",
+            "files": 1,
+            "insertions": 8,
+            "deletions": 5,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "c1ee8b2",
+            "date": "2026-11-26",
+            "subject": "ci: add GitHub Actions pipeline",
+            "files": 2,
+            "insertions": 79,
+            "deletions": 0,
+            "areas": [
+              "devops"
+            ]
+          },
+          {
+            "hash": "c242047",
+            "date": "2026-11-26",
+            "subject": "test: characterization tests for invoice",
+            "files": 2,
+            "insertions": 40,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "ca67717",
+            "date": "2026-11-26",
+            "subject": "refactor: name magic numbers",
+            "files": 1,
+            "insertions": 11,
+            "deletions": 5,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "cbea121",
+            "date": "2026-11-26",
+            "subject": "docs: move after.md to docs/week5",
+            "files": 1,
+            "insertions": 0,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "d1da777",
+            "date": "2026-11-26",
+            "subject": "Remove magic numbers from letter_grade",
+            "files": 1,
+            "insertions": 19,
+            "deletions": 12,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "d52f1ff",
+            "date": "2026-11-26",
+            "subject": "docs: Part D Gherkin scenarios for apply-to-internship story",
+            "files": 1,
+            "insertions": 41,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "dfda7da",
+            "date": "2026-11-26",
+            "subject": "fix(db): use better-sqlite3 12 so npm ci works without a C++ toolchain",
+            "files": 2,
+            "insertions": 401,
+            "deletions": 14,
+            "areas": [
+              "platform"
+            ]
+          },
+          {
+            "hash": "e49f8aa",
+            "date": "2026-11-26",
+            "subject": "Add boundary tests for letter_grade",
+            "files": 1,
+            "insertions": 20,
+            "deletions": 1,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "e91d392",
+            "date": "2026-11-26",
+            "subject": "feat: rule 1 register adds hours (green)",
+            "files": 1,
+            "insertions": 15,
+            "deletions": 0,
+            "areas": [
+              "coursework"
+            ]
+          },
+          {
+            "hash": "f1fce2b",
+            "date": "2026-11-26",
+            "subject": "docs: add README, vision and Definition of Done",
+            "files": 6,
+            "insertions": 363,
+            "deletions": 0,
+            "areas": [
+              "docs"
+            ]
+          },
+          {
+            "hash": "39900cd",
+            "date": "2026-12-08",
+            "subject": "chore: restore weekly lab work dropped in the restructure",
+            "files": 27,
+            "insertions": 937,
+            "deletions": 1,
+            "areas": [
+              "coursework",
+              "platform"
+            ]
+          },
+          {
+            "hash": "793e1ef",
+            "date": "2026-12-08",
+            "subject": "fix(docker): copy tsconfig.base.json into the build stages",
+            "files": 3,
+            "insertions": 6,
+            "deletions": 0,
+            "areas": [
+              "devops"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "ahmed-elbarazany",
+        "name": "Ahmed Elbarazany",
+        "commits": 13,
+        "insertions": 38523,
+        "deletions": 2985,
+        "firstDate": "2026-12-07",
+        "lastDate": "2026-12-07",
+        "byArea": {
+          "platform": 13,
+          "tests": 8,
+          "docs": 7,
+          "devops": 3,
+          "coursework": 0
+        },
+        "byDay": {
+          "2026-12-07": 13
+        },
+        "commitList": [
+          {
+            "hash": "08f6d69",
+            "date": "2026-12-07",
+            "subject": "refactor: split the repo into shared/, api/, web/ and changelog/ projects",
+            "files": 284,
+            "insertions": 685,
+            "deletions": 435,
+            "areas": [
+              "platform",
+              "docs",
+              "devops",
+              "tests"
+            ]
+          },
+          {
+            "hash": "2d73026",
+            "date": "2026-12-07",
+            "subject": "test: Gherkin scenarios, ESLint 10 config and lint fixes",
+            "files": 18,
+            "insertions": 1319,
+            "deletions": 375,
+            "areas": [
+              "platform",
+              "tests"
+            ]
+          },
+          {
+            "hash": "6941b42",
+            "date": "2026-12-07",
+            "subject": "fix(web): sign out from the account menu and the command palette",
+            "files": 3,
+            "insertions": 20,
+            "deletions": 9,
+            "areas": [
+              "tests",
+              "platform"
+            ]
+          },
+          {
+            "hash": "7d60790",
+            "date": "2026-12-07",
+            "subject": "docs+ci: README, architecture and setup guides, CI workflow, Docker stack",
+            "files": 25,
+            "insertions": 895,
+            "deletions": 5,
+            "areas": [
+              "devops",
+              "docs",
+              "platform"
+            ]
+          },
+          {
+            "hash": "7ea80ff",
+            "date": "2026-12-07",
+            "subject": "feat(core): domain rules, MongoDB models and services with tests",
+            "files": 59,
+            "insertions": 11861,
+            "deletions": 0,
+            "areas": [
+              "platform",
+              "tests"
+            ]
+          },
+          {
+            "hash": "83a8df2",
+            "date": "2026-12-07",
+            "subject": "feat(changelog): scroll-driven Development Journey site with real screenshots",
+            "files": 100,
+            "insertions": 3354,
+            "deletions": 7,
+            "areas": [
+              "docs",
+              "platform"
+            ]
+          },
+          {
+            "hash": "8572084",
+            "date": "2026-12-07",
+            "subject": "feat(web,journey): frontend-only Next.js apps on the API + premium light/dark redesign",
+            "files": 107,
+            "insertions": 2374,
+            "deletions": 1416,
+            "areas": [
+              "platform"
+            ]
+          },
+          {
+            "hash": "89f0aca",
+            "date": "2026-12-07",
+            "subject": "build,docs: three deployable services; E2E on API + web; experience and a11y tests",
+            "files": 25,
+            "insertions": 578,
+            "deletions": 212,
+            "areas": [
+              "devops",
+              "platform",
+              "docs",
+              "tests"
+            ]
+          },
+          {
+            "hash": "d29e911",
+            "date": "2026-12-07",
+            "subject": "feat(web): main platform with Google OAuth, role areas and E2E journey",
+            "files": 129,
+            "insertions": 11966,
+            "deletions": 276,
+            "areas": [
+              "platform",
+              "docs",
+              "tests"
+            ]
+          },
+          {
+            "hash": "d60d775",
+            "date": "2026-12-07",
+            "subject": "fix(db): optional MONGODB_DNS_SERVERS for mongodb+srv on broken local DNS",
+            "files": 4,
+            "insertions": 72,
+            "deletions": 6,
+            "areas": [
+              "platform",
+              "tests"
+            ]
+          },
+          {
+            "hash": "df478f7",
+            "date": "2026-12-07",
+            "subject": "feat(api): NestJS 12 REST API that owns MongoDB, auth and every business rule",
+            "files": 41,
+            "insertions": 4672,
+            "deletions": 226,
+            "areas": [
+              "platform",
+              "tests"
+            ]
+          },
+          {
+            "hash": "e529573",
+            "date": "2026-12-07",
+            "subject": "docs(journey): preserve v0.2.0 before-images for the API split and redesign",
+            "files": 23,
+            "insertions": 52,
+            "deletions": 0,
+            "areas": [
+              "platform",
+              "docs"
+            ]
+          },
+          {
+            "hash": "facbd89",
+            "date": "2026-12-07",
+            "subject": "docs(journey): chapters for the API split, the redesign and the improvements",
+            "files": 43,
+            "insertions": 675,
+            "deletions": 18,
+            "areas": [
+              "platform",
+              "docs"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "abdelaziz-amir",
+        "name": "Abdelaziz Amir",
+        "commits": 3,
+        "insertions": 35,
+        "deletions": 0,
+        "firstDate": "2026-12-08",
+        "lastDate": "2026-12-09",
+        "byArea": {
+          "platform": 0,
+          "tests": 2,
+          "docs": 0,
+          "devops": 1,
+          "coursework": 0
+        },
+        "byDay": {
+          "2026-12-08": 1,
+          "2026-12-09": 2
+        },
+        "commitList": [
+          {
+            "hash": "1edf08d",
+            "date": "2026-12-08",
+            "subject": "Update web / Dockerfile",
+            "files": 1,
+            "insertions": 1,
+            "deletions": 0,
+            "areas": [
+              "devops"
+            ]
+          },
+          {
+            "hash": "519363d",
+            "date": "2026-12-09",
+            "subject": "test(IJB-20): scenario for applying to a different internship",
+            "files": 1,
+            "insertions": 9,
+            "deletions": 0,
+            "areas": [
+              "tests"
+            ]
+          },
+          {
+            "hash": "b87493a",
+            "date": "2026-12-09",
+            "subject": "test(IJB-20): add steps for a second internship and total applications",
+            "files": 1,
+            "insertions": 25,
+            "deletions": 0,
+            "areas": [
+              "tests"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "mohamed-alaa",
+        "name": "Mohamed Alaa",
+        "commits": 2,
+        "insertions": 37,
+        "deletions": 2,
+        "firstDate": "2026-12-09",
+        "lastDate": "2026-12-09",
+        "byArea": {
+          "platform": 0,
+          "tests": 2,
+          "docs": 0,
+          "devops": 0,
+          "coursework": 0
+        },
+        "byDay": {
+          "2026-12-09": 2
+        },
+        "commitList": [
+          {
+            "hash": "7c32c05",
+            "date": "2026-12-09",
+            "subject": "test(IJB-19): check the exact CV link error message in BDD steps",
+            "files": 2,
+            "insertions": 8,
+            "deletions": 2,
+            "areas": [
+              "tests"
+            ]
+          },
+          {
+            "hash": "c63d51e",
+            "date": "2026-12-09",
+            "subject": "test(IJB-19): add CV link scenarios from our Lab 6 Part D",
+            "files": 1,
+            "insertions": 29,
+            "deletions": 0,
+            "areas": [
+              "tests"
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "mohamed-amr",
+        "name": "Mohamed Amr",
+        "commits": 2,
+        "insertions": 56,
+        "deletions": 4,
+        "firstDate": "2026-12-09",
+        "lastDate": "2026-12-09",
+        "byArea": {
+          "platform": 1,
+          "tests": 1,
+          "docs": 0,
+          "devops": 0,
+          "coursework": 0
+        },
+        "byDay": {
+          "2026-12-09": 2
+        },
+        "commitList": [
+          {
+            "hash": "4afc28e",
+            "date": "2026-12-09",
+            "subject": "test: add unit tests for slugify; Arabic company names fail",
+            "files": 1,
+            "insertions": 43,
+            "deletions": 0,
+            "areas": [
+              "tests"
+            ]
+          },
+          {
+            "hash": "98576b0",
+            "date": "2026-12-09",
+            "subject": "feat(IJB-6): keep Arabic letters in company slugs",
+            "files": 2,
+            "insertions": 13,
+            "deletions": 4,
+            "areas": [
+              "platform"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pullRequests": {
+    "_source": "GitHub REST API, https://api.github.com/repos/elgendy2005/Internship-and-Job-Board/pulls (merged pull requests only), fetched 2026-12-09",
+    "pullRequests": [
+      {
+        "number": 1,
+        "title": "Lab6",
+        "branch": "lab6",
+        "author": "ahmed-elgendy",
+        "createdAt": "2026-11-26T14:32:26Z",
+        "mergedAt": "2026-11-26T14:32:59Z",
+        "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/1",
+        "body": "## Jira story\n\n<!-- PR title must start with the Jira key, e.g. \"IJB-19 Apply for internship using CV link\" -->\nJira: [IJB-xx](https://modagemy.atlassian.net/browse/IJB-xx)\n\n## What changed\n\n<!-- Short summary of the change and why. -->\n\n-\n\n## How to test\n\n<!-- Steps a reviewer can follow on a clean checkout. -->\n\n1. `npm ci`\n2. `npm run seed`\n3. `npm run dev` and ...\n\n## Definition of Done\n\n- [ ] Acceptance criteria of the story are met\n- [ ] Unit tests written and passing (`npm test`)\n- [ ] Gherkin scenario added/updated for any business-rule change (`npm run bdd`)\n- [ ] Lint clean (`npm run lint`)\n- [ ] Clear error messages for invalid input\n- [ ] Test data only: no real names, emails, companies or CV links\n- [ ] Runs from the README instructions\n- [ ] CI is green\n- [ ] Reviewed and approved by at least 1 teammate",
+        "commits": [
+          {
+            "hash": "a5cd6bb",
+            "subject": "chore: lab6 setup",
+            "date": "2026-11-26T13:49:29Z"
+          },
+          {
+            "hash": "1c61964",
+            "subject": "test: rule 1 register adds hours (red)",
+            "date": "2026-11-26T13:53:36Z"
+          },
+          {
+            "hash": "e91d392",
+            "subject": "feat: rule 1 register adds hours (green)",
+            "date": "2026-11-26T13:54:47Z"
+          },
+          {
+            "hash": "6fa59a8",
+            "subject": "test: rule 2 max 18 hours (red)",
+            "date": "2026-11-26T13:56:09Z"
+          },
+          {
+            "hash": "1c8c282",
+            "subject": "feat: rule 2 max 18 hours (green)",
+            "date": "2026-11-26T13:57:55Z"
+          },
+          {
+            "hash": "70e375a",
+            "subject": "test: rule 3 no duplicate course (red)",
+            "date": "2026-11-26T13:59:01Z"
+          },
+          {
+            "hash": "5b9f73d",
+            "subject": "feat: rule 3 no duplicate course (green)",
+            "date": "2026-11-26T13:59:37Z"
+          },
+          {
+            "hash": "0bcdf82",
+            "subject": "test: rule 4 drop course (red)",
+            "date": "2026-11-26T14:00:39Z"
+          },
+          {
+            "hash": "886e123",
+            "subject": "feat: rule 4 drop course (green)",
+            "date": "2026-11-26T14:01:27Z"
+          },
+          {
+            "hash": "32506b9",
+            "subject": "refactor: use MAX_HOURS in error message",
+            "date": "2026-11-26T14:03:05Z"
+          },
+          {
+            "hash": "76b9b4d",
+            "subject": "test: drop unregistered course raises error (red)",
+            "date": "2026-11-26T14:03:52Z"
+          },
+          {
+            "hash": "62edf79",
+            "subject": "feat: drop unregistered course raises error (green)",
+            "date": "2026-11-26T14:04:36Z"
+          },
+          {
+            "hash": "597b24e",
+            "subject": "docs: coverage report and A1 answer",
+            "date": "2026-11-26T14:09:38Z"
+          },
+          {
+            "hash": "009f173",
+            "subject": "docs: move A1 answer and add coverage screenshot",
+            "date": "2026-11-26T14:11:27Z"
+          },
+          {
+            "hash": "9b6426e",
+            "subject": "test: BDD registration feature from handout",
+            "date": "2026-11-26T14:12:56Z"
+          },
+          {
+            "hash": "0cff7a8",
+            "subject": "test: BDD drop scenario (red)",
+            "date": "2026-11-26T14:15:10Z"
+          },
+          {
+            "hash": "c1167ff",
+            "subject": "feat: BDD drop step (green)",
+            "date": "2026-11-26T14:16:43Z"
+          },
+          {
+            "hash": "3069344",
+            "subject": "docs: C1 code smells table",
+            "date": "2026-11-26T14:17:45Z"
+          },
+          {
+            "hash": "c242047",
+            "subject": "test: characterization tests for invoice",
+            "date": "2026-11-26T14:18:39Z"
+          },
+          {
+            "hash": "b353494",
+            "subject": "docs: move smells table to docs/lab6",
+            "date": "2026-11-26T14:18:56Z"
+          },
+          {
+            "hash": "ca67717",
+            "subject": "refactor: name magic numbers",
+            "date": "2026-11-26T14:19:54Z"
+          },
+          {
+            "hash": "25d76e0",
+            "subject": "refactor: extract fee policy classes (SRP)",
+            "date": "2026-11-26T14:21:15Z"
+          },
+          {
+            "hash": "6726682",
+            "subject": "refactor: replace if/elif with POLICIES lookup (OCP)",
+            "date": "2026-11-26T14:22:32Z"
+          },
+          {
+            "hash": "33f9f71",
+            "subject": "test: invoice uses injected writer (red)",
+            "date": "2026-11-26T14:23:54Z"
+          },
+          {
+            "hash": "c128822",
+            "subject": "refactor: inject invoice writer (DIP) (green)",
+            "date": "2026-11-26T14:24:58Z"
+          },
+          {
+            "hash": "3c0bf34",
+            "subject": "test: sibling policy 25% off (red)",
+            "date": "2026-11-26T14:26:12Z"
+          },
+          {
+            "hash": "5681f78",
+            "subject": "feat: add SiblingPolicy (green)",
+            "date": "2026-11-26T14:27:07Z"
+          },
+          {
+            "hash": "d52f1ff",
+            "subject": "docs: Part D Gherkin scenarios for apply-to-internship story",
+            "date": "2026-11-26T14:29:25Z"
+          },
+          {
+            "hash": "48fe5ed",
+            "subject": "docs: lab6 git log",
+            "date": "2026-11-26T14:32:14Z"
+          }
+        ],
+        "reviews": []
+      },
+      {
+        "number": 2,
+        "title": "Week5 quality",
+        "branch": "week5-quality",
+        "author": "ahmed-elgendy",
+        "createdAt": "2026-11-26T15:35:46Z",
+        "mergedAt": "2026-11-26T15:40:11Z",
+        "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/2",
+        "body": "## Jira story\n\n<!-- PR title must start with the Jira key, e.g. \"IJB-19 Apply for internship using CV link\" -->\nJira: [IJB-xx](https://modagemy.atlassian.net/browse/IJB-xx)\n\n## What changed\n\n<!-- Short summary of the change and why. -->\n\n-\n\n## How to test\n\n<!-- Steps a reviewer can follow on a clean checkout. -->\n\n1. `npm ci`\n2. `npm run seed`\n3. `npm run dev` and ...\n\n## Definition of Done\n\n- [ ] Acceptance criteria of the story are met\n- [ ] Unit tests written and passing (`npm test`)\n- [ ] Gherkin scenario added/updated for any business-rule change (`npm run bdd`)\n- [ ] Lint clean (`npm run lint`)\n- [ ] Clear error messages for invalid input\n- [ ] Test data only: no real names, emails, companies or CV links\n- [ ] Runs from the README instructions\n- [ ] CI is green\n- [ ] Reviewed and approved by at least 1 teammate",
+        "commits": [
+          {
+            "hash": "000e2ad",
+            "subject": "chore: week5 setup",
+            "date": "2026-11-26T15:12:59Z"
+          },
+          {
+            "hash": "a1735aa",
+            "subject": "Add letter_grade",
+            "date": "2026-11-26T15:17:13Z"
+          },
+          {
+            "hash": "e49f8aa",
+            "subject": "Add boundary tests for letter_grade",
+            "date": "2026-11-26T15:18:56Z"
+          },
+          {
+            "hash": "d1da777",
+            "subject": "Remove magic numbers from letter_grade",
+            "date": "2026-11-26T15:20:50Z"
+          },
+          {
+            "hash": "40f644e",
+            "subject": "docs: ruff and pylint output before refactoring",
+            "date": "2026-11-26T15:24:01Z"
+          },
+          {
+            "hash": "5e0e3ad",
+            "subject": "docs: findings table, extra smells and hidden bug",
+            "date": "2026-11-26T15:25:30Z"
+          },
+          {
+            "hash": "a56ae45",
+            "subject": "docs: move findings to docs/week5",
+            "date": "2026-11-26T15:25:56Z"
+          },
+          {
+            "hash": "57d9fd9",
+            "subject": "test: characterization tests for fees (before refactoring)",
+            "date": "2026-11-26T15:26:48Z"
+          },
+          {
+            "hash": "b648b41",
+            "subject": "Refactor step 1: remove dead code (F401, F841, ARG001)",
+            "date": "2026-11-26T15:27:44Z"
+          },
+          {
+            "hash": "8b53955",
+            "subject": "Refactor step 2: rename to clear names (N802)",
+            "date": "2026-11-26T15:28:29Z"
+          },
+          {
+            "hash": "5f0d889",
+            "subject": "Refactor step 3: named constants and StudentType enum (PLR2004)",
+            "date": "2026-11-26T15:29:21Z"
+          },
+          {
+            "hash": "4f5098d",
+            "subject": "Refactor step 4: rate table instead of if/elif (C901, E711, E712)",
+            "date": "2026-11-26T15:30:11Z"
+          },
+          {
+            "hash": "6a63783",
+            "subject": "Refactor step 5: immutable extras default and Course dataclass (B006)",
+            "date": "2026-11-26T15:31:42Z"
+          },
+          {
+            "hash": "51a12cf",
+            "subject": "Refactor step 6: report returns text instead of printing",
+            "date": "2026-11-26T15:32:58Z"
+          },
+          {
+            "hash": "6fe0cb1",
+            "subject": "Refactor step 7: fix hidden bug, every student gets a fee",
+            "date": "2026-11-26T15:34:02Z"
+          },
+          {
+            "hash": "3fb6f01",
+            "subject": "docs: before/after table and pairing reflection",
+            "date": "2026-11-26T15:34:56Z"
+          },
+          {
+            "hash": "cbea121",
+            "subject": "docs: move after.md to docs/week5",
+            "date": "2026-11-26T15:35:19Z"
+          }
+        ],
+        "reviews": []
+      },
+      {
+        "number": 3,
+        "title": "Fix Docker CI build and restore weekly lab work",
+        "branch": "fix-ci-and-restore-labs",
+        "author": "ahmed-elgendy",
+        "createdAt": "2026-12-08T19:52:29Z",
+        "mergedAt": "2026-12-08T21:20:16Z",
+        "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/3",
+        "body": "What changed\n- Dockerfiles (api, web, changelog) now copy tsconfig.base.json, which fixes the failing \"Docker images build\" CI job (TS5083).\n- Restored lab6/, week5/, docs/lab6/ and docs/week5/ from archive/main-before-ijb (dropped during the restructure). ESLint ignores the Python lab folders.\n\nHow to test\nCI must be green, especially \"Docker images build (api, web, changelog)",
+        "commits": [
+          {
+            "hash": "793e1ef",
+            "subject": "fix(docker): copy tsconfig.base.json into the build stages",
+            "date": "2026-12-08T19:12:15Z"
+          },
+          {
+            "hash": "39900cd",
+            "subject": "chore: restore weekly lab work dropped in the restructure",
+            "date": "2026-12-08T19:14:30Z"
+          },
+          {
+            "hash": "3b038f3",
+            "subject": "Merge branch 'main' into fix-ci-and-restore-labs",
+            "date": "2026-12-08T20:46:37Z"
+          }
+        ],
+        "reviews": [
+          {
+            "reviewer": "mohamed-amr",
+            "state": "APPROVED",
+            "submittedAt": "2026-12-08T21:09:33Z",
+            "body": ""
+          },
+          {
+            "reviewer": "abdelaziz-amir",
+            "state": "APPROVED",
+            "submittedAt": "2026-12-08T21:12:16Z",
+            "body": "Makes sense: next build reads tsconfig.json, which extends ../tsconfig.base.json, so it has to be in the image. (Abdelaziz Comment)"
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "IJB-19: CV link scenarios",
+        "branch": "IJB-19-cv-link-scenarios",
+        "author": "mohamed-alaa",
+        "createdAt": "2026-12-08T23:27:02Z",
+        "mergedAt": "2026-12-08T23:51:46Z",
+        "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/5",
+        "body": "## Story\r\nIJB-19: Apply for Internship Using CV Link\r\n\r\n## What changed\r\n- Added features/apply_cv_link.feature: the executable version of our Lab 6 Part D scenarios.\r\n  - A safe https CV link creates the application with status APPLIED.\r\n  - A Scenario Outline with 6 unsafe or invalid links (empty, not a URL, http, javascript:, localhost, private IP). Each one is rejected with the exact reason, and no application is saved.\r\n- Added the step the CV link error is {string}, which checks the field error for cvUrl.\r\n- capture() and IjbWorld.lastError now keep fieldErrors, so the step can read the reason.\r\n\r\n## Definition of Done\r\n- [x] Acceptance criteria of the story work as written\r\n- [x] Gherkin scenario for any business-rule change (npm run bdd passes)\r\n- [x] npm run lint and npm run typecheck are clean\r\n- [ ] Reviewed by at least one teammate\r\n- [ ] CI is green\r\n- [x] Test data only",
+        "commits": [
+          {
+            "hash": "c63d51e",
+            "subject": "test(IJB-19): add CV link scenarios from our Lab 6 Part D",
+            "date": "2026-12-08T23:07:22Z"
+          },
+          {
+            "hash": "7c32c05",
+            "subject": "test(IJB-19): check the exact CV link error message in BDD steps",
+            "date": "2026-12-08T23:18:23Z"
+          }
+        ],
+        "reviews": [
+          {
+            "reviewer": "ahmed-elgendy",
+            "state": "APPROVED",
+            "submittedAt": "2026-12-08T23:51:13Z",
+            "body": "Checked the six CV link cases against shared/src/url-safety.ts: the expected messages match the real ones. The new step also checks the field error, not just the generic message. Approved."
+          }
+        ]
+      },
+      {
+        "number": 6,
+        "title": "IJB-20: Applying to a different internship is still allowed",
+        "branch": "IJB-20-different-internship-scenario",
+        "author": "abdelaziz-amir",
+        "createdAt": "2026-12-08T23:47:00Z",
+        "mergedAt": "2026-12-08T23:56:54Z",
+        "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/6",
+        "body": "## Story\nIJB-20: Prevent Duplicate Applications (acceptance criterion 3: \"Applying to a different posting is still allowed\")\n\n## What changed\n- New scenario in features/duplicate_application.feature: a student who already applied to one internship can still apply to a second one. The new application is APPLIED and the student has 2 applications.\n- New steps in features/step_definitions/steps.ts:\n  - a second approved internship whose deadline is {string} creates another approved internship and makes it the current one.\n  - the student has {int} applications in total counts all applications of the student.\n\n## Definition of Done\n- [x] Acceptance criteria of the story work as written\n- [x] Gherkin scenario for any business-rule change (npm run bdd passes)\n- [x] npm run lint and npm run typecheck are clean\n- [x] Reviewed by at least one teammate\n- [x] CI is green\n- [x] Test data only",
+        "commits": [
+          {
+            "hash": "519363d",
+            "subject": "test(IJB-20): scenario for applying to a different internship",
+            "date": "2026-12-08T23:09:47Z"
+          },
+          {
+            "hash": "b87493a",
+            "subject": "test(IJB-20): add steps for a second internship and total applications",
+            "date": "2026-12-08T23:20:20Z"
+          }
+        ],
+        "reviews": [
+          {
+            "reviewer": "ahmed-elgendy",
+            "state": "APPROVED",
+            "submittedAt": "2026-12-08T23:56:40Z",
+            "body": "Covers the third acceptance criterion of IJB-20 that was missing from our Gherkin. Approved."
+          }
+        ]
+      },
+      {
+        "number": 7,
+        "title": "feat(IJB-6): keep Arabic letters in company slugs",
+        "branch": "IJB-6-arabic-company-slug",
+        "author": "mohamed-amr",
+        "createdAt": "2026-12-09T11:54:29Z",
+        "mergedAt": "2026-12-09T12:05:55Z",
+        "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/7",
+        "body": "## Story\n\nIJB-6 — Arabic company slug\n\n## What changed\n\n- Added unit tests for `slugify`, including Arabic company names.\n- Updated `slugify` to optionally preserve Arabic letters and digits.\n- Updated company slug generation to use the Arabic-preserving option.\n\n## Definition of Done\n\n- [x] Acceptance criteria of the story work as written\n- [x] Unit/integration tests added or updated\n- [ ] Gherkin scenario for any business-rule change\n- [ ] `npm run lint` and `npm run typecheck` are clean\n- [ ] Reviewed by at least one teammate\n- [ ] CI is green\n- [x] Test data only (no real names, emails, CV links or screenshots of real people)\n- [ ] Changelog entry drafted in the Owner CMS if this is a visible change",
+        "commits": [
+          {
+            "hash": "4afc28e",
+            "subject": "test: add unit tests for slugify; Arabic company names fail",
+            "date": "2026-12-09T11:32:29Z"
+          },
+          {
+            "hash": "98576b0",
+            "subject": "feat(IJB-6): keep Arabic letters in company slugs",
+            "date": "2026-12-09T11:44:07Z"
+          }
+        ],
+        "reviews": [
+          {
+            "reviewer": "ahmed-elgendy",
+            "state": "APPROVED",
+            "submittedAt": "2026-12-09T12:05:45Z",
+            "body": "keepArabic is only used for company slugs, so download file names stay ASCII. Tests cover the new Arabic behaviour and the old English one. Approved."
+          }
+        ]
+      }
+    ]
+  },
+  "testResults": {
+    "_note": "Results of real runs on the development machine (Windows 11, Node 24). Update this file only from an actual run; the Development Journey shows these numbers with their date.",
+    "runs": [
+      {
+        "date": "2026-12-09",
+        "commit": "9034eff",
+        "where": "local",
+        "vitest": {
+          "files": 15,
+          "tests": 198,
+          "passed": 198,
+          "unit": 112,
+          "integration": 67,
+          "api": 19
+        },
+        "bdd": {
+          "scenarios": 27,
+          "steps": 148,
+          "passed": 27
+        },
+        "coverage": {
+          "scope": "shared/src + api/src",
+          "statements": 61.04,
+          "branches": 57.61,
+          "functions": 55.26,
+          "lines": 64.89,
+          "target": 80
+        }
+      },
+      {
+        "date": "2026-12-07",
+        "commit": "6941b42",
+        "where": "local",
+        "e2e": {
+          "tests": 18,
+          "passed": 18,
+          "note": "10-step hiring journey through the API + 8 experience and accessibility checks"
+        }
+      }
+    ]
+  }
+}

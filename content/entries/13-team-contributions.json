@@ -1,0 +1,26 @@
+{
+  "slug": "team-contributions",
+  "chapter": 13,
+  "title": "Every member, one reviewed pull request at a time",
+  "tagline": "“Small, reviewed pull requests are easier to explain, test and trust.”",
+  "date": "2026-12-09",
+  "dateIsVerified": true,
+  "sprint": 4,
+  "category": "collaboration",
+  "workStatus": "completed",
+  "storyIds": ["IJB-6", "IJB-19", "IJB-20"],
+  "summary": "On 8 and 9 December the whole team worked through branches and reviewed pull requests: a red Docker CI job was fixed and the weekly labs restored (PR #3), the CV link and duplicate-application rules got executable scenarios (PRs #5 and #6), and company slugs learned to keep Arabic letters, test first (PR #7).",
+  "problem": "After the platform was rebuilt in one day, two things were missing: the CI job that builds the Docker images was red, and most acceptance criteria were covered by one person's tests. Each member needed a story of their own, delivered the way the Definition of Done describes: on a branch, with a test, through a reviewed pull request.",
+  "implementation": "PR #3 (Ahmed ElGendy, merged 8 Dec): every Dockerfile now copies tsconfig.base.json, which fixed the TS5083 error in the “Docker images build” job, and the Lab 6 and Week 5 work dropped in the restructure was restored. Abdelaziz Amir and Mohamed Amr approved it; Abdelaziz also added the same line to the web Dockerfile.\n\nPR #5 (Mohamed Alaa, IJB-19): features/apply_cv_link.feature turns the team's Lab 6 Part D scenarios into executable ones: one safe https link is accepted and six unsafe or invalid links are refused, each with the exact reason the user sees.\n\nPR #6 (Abdelaziz Amir, IJB-20): a scenario for the third acceptance criterion, “applying to a different internship is still allowed”, with steps for a second internship and the total number of applications.\n\nPR #7 (Mohamed Amr, IJB-6): a unit test first showed that an Arabic company name produced an empty slug; slugify() then gained a keepArabic option, used only for company slugs so download file names stay ASCII.",
+  "technical": "The CV link scenarios assert the field error from shared/src/url-safety.ts, not just the generic “Please correct the highlighted fields.” message. The IJB-20 steps reuse the same domain function, applyToInternship(), that the API calls. The slug change keeps Arabic letters (ء–ي) and Arabic-Indic digits (٠–٩) when keepArabic is true, and the old behaviour stays the default.",
+  "collaboration": "Every pull request in this chapter has at least one approving review with a written comment: Ahmed ElGendy reviewed #5, #6 and #7; Mohamed Amr and Abdelaziz Amir reviewed #3. Individual contributions in the chapter footer appear after the Product Owner verifies them in the CMS.",
+  "testing": "After these pull requests the Gherkin suite runs 27 scenarios with 148 steps, all passing, and Vitest runs 198 tests including the new slugify tests (local run, 9 December 2026).",
+  "images": [],
+  "links": [
+    { "kind": "pr", "label": "PR #3 Fix Docker CI build and restore weekly lab work", "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/3" },
+    { "kind": "pr", "label": "PR #5 IJB-19: CV link scenarios", "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/5" },
+    { "kind": "pr", "label": "PR #6 IJB-20: a different internship is still allowed", "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/6" },
+    { "kind": "pr", "label": "PR #7 IJB-6: Arabic letters in company slugs", "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/7" }
+  ],
+  "publish": true
+}

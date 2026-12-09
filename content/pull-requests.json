@@ -1,0 +1,392 @@
+{
+  "_source": "GitHub REST API, https://api.github.com/repos/elgendy2005/Internship-and-Job-Board/pulls (merged pull requests only), fetched 2026-12-09",
+  "pullRequests": [
+    {
+      "number": 1,
+      "title": "Lab6",
+      "branch": "lab6",
+      "author": "ahmed-elgendy",
+      "createdAt": "2026-11-26T14:32:26Z",
+      "mergedAt": "2026-11-26T14:32:59Z",
+      "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/1",
+      "body": "## Jira story\n\n<!-- PR title must start with the Jira key, e.g. \"IJB-19 Apply for internship using CV link\" -->\nJira: [IJB-xx](https://modagemy.atlassian.net/browse/IJB-xx)\n\n## What changed\n\n<!-- Short summary of the change and why. -->\n\n-\n\n## How to test\n\n<!-- Steps a reviewer can follow on a clean checkout. -->\n\n1. `npm ci`\n2. `npm run seed`\n3. `npm run dev` and ...\n\n## Definition of Done\n\n- [ ] Acceptance criteria of the story are met\n- [ ] Unit tests written and passing (`npm test`)\n- [ ] Gherkin scenario added/updated for any business-rule change (`npm run bdd`)\n- [ ] Lint clean (`npm run lint`)\n- [ ] Clear error messages for invalid input\n- [ ] Test data only: no real names, emails, companies or CV links\n- [ ] Runs from the README instructions\n- [ ] CI is green\n- [ ] Reviewed and approved by at least 1 teammate",
+      "commits": [
+        {
+          "hash": "a5cd6bb",
+          "subject": "chore: lab6 setup",
+          "date": "2026-11-26T13:49:29Z"
+        },
+        {
+          "hash": "1c61964",
+          "subject": "test: rule 1 register adds hours (red)",
+          "date": "2026-11-26T13:53:36Z"
+        },
+        {
+          "hash": "e91d392",
+          "subject": "feat: rule 1 register adds hours (green)",
+          "date": "2026-11-26T13:54:47Z"
+        },
+        {
+          "hash": "6fa59a8",
+          "subject": "test: rule 2 max 18 hours (red)",
+          "date": "2026-11-26T13:56:09Z"
+        },
+        {
+          "hash": "1c8c282",
+          "subject": "feat: rule 2 max 18 hours (green)",
+          "date": "2026-11-26T13:57:55Z"
+        },
+        {
+          "hash": "70e375a",
+          "subject": "test: rule 3 no duplicate course (red)",
+          "date": "2026-11-26T13:59:01Z"
+        },
+        {
+          "hash": "5b9f73d",
+          "subject": "feat: rule 3 no duplicate course (green)",
+          "date": "2026-11-26T13:59:37Z"
+        },
+        {
+          "hash": "0bcdf82",
+          "subject": "test: rule 4 drop course (red)",
+          "date": "2026-11-26T14:00:39Z"
+        },
+        {
+          "hash": "886e123",
+          "subject": "feat: rule 4 drop course (green)",
+          "date": "2026-11-26T14:01:27Z"
+        },
+        {
+          "hash": "32506b9",
+          "subject": "refactor: use MAX_HOURS in error message",
+          "date": "2026-11-26T14:03:05Z"
+        },
+        {
+          "hash": "76b9b4d",
+          "subject": "test: drop unregistered course raises error (red)",
+          "date": "2026-11-26T14:03:52Z"
+        },
+        {
+          "hash": "62edf79",
+          "subject": "feat: drop unregistered course raises error (green)",
+          "date": "2026-11-26T14:04:36Z"
+        },
+        {
+          "hash": "597b24e",
+          "subject": "docs: coverage report and A1 answer",
+          "date": "2026-11-26T14:09:38Z"
+        },
+        {
+          "hash": "009f173",
+          "subject": "docs: move A1 answer and add coverage screenshot",
+          "date": "2026-11-26T14:11:27Z"
+        },
+        {
+          "hash": "9b6426e",
+          "subject": "test: BDD registration feature from handout",
+          "date": "2026-11-26T14:12:56Z"
+        },
+        {
+          "hash": "0cff7a8",
+          "subject": "test: BDD drop scenario (red)",
+          "date": "2026-11-26T14:15:10Z"
+        },
+        {
+          "hash": "c1167ff",
+          "subject": "feat: BDD drop step (green)",
+          "date": "2026-11-26T14:16:43Z"
+        },
+        {
+          "hash": "3069344",
+          "subject": "docs: C1 code smells table",
+          "date": "2026-11-26T14:17:45Z"
+        },
+        {
+          "hash": "c242047",
+          "subject": "test: characterization tests for invoice",
+          "date": "2026-11-26T14:18:39Z"
+        },
+        {
+          "hash": "b353494",
+          "subject": "docs: move smells table to docs/lab6",
+          "date": "2026-11-26T14:18:56Z"
+        },
+        {
+          "hash": "ca67717",
+          "subject": "refactor: name magic numbers",
+          "date": "2026-11-26T14:19:54Z"
+        },
+        {
+          "hash": "25d76e0",
+          "subject": "refactor: extract fee policy classes (SRP)",
+          "date": "2026-11-26T14:21:15Z"
+        },
+        {
+          "hash": "6726682",
+          "subject": "refactor: replace if/elif with POLICIES lookup (OCP)",
+          "date": "2026-11-26T14:22:32Z"
+        },
+        {
+          "hash": "33f9f71",
+          "subject": "test: invoice uses injected writer (red)",
+          "date": "2026-11-26T14:23:54Z"
+        },
+        {
+          "hash": "c128822",
+          "subject": "refactor: inject invoice writer (DIP) (green)",
+          "date": "2026-11-26T14:24:58Z"
+        },
+        {
+          "hash": "3c0bf34",
+          "subject": "test: sibling policy 25% off (red)",
+          "date": "2026-11-26T14:26:12Z"
+        },
+        {
+          "hash": "5681f78",
+          "subject": "feat: add SiblingPolicy (green)",
+          "date": "2026-11-26T14:27:07Z"
+        },
+        {
+          "hash": "d52f1ff",
+          "subject": "docs: Part D Gherkin scenarios for apply-to-internship story",
+          "date": "2026-11-26T14:29:25Z"
+        },
+        {
+          "hash": "48fe5ed",
+          "subject": "docs: lab6 git log",
+          "date": "2026-11-26T14:32:14Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 2,
+      "title": "Week5 quality",
+      "branch": "week5-quality",
+      "author": "ahmed-elgendy",
+      "createdAt": "2026-11-26T15:35:46Z",
+      "mergedAt": "2026-11-26T15:40:11Z",
+      "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/2",
+      "body": "## Jira story\n\n<!-- PR title must start with the Jira key, e.g. \"IJB-19 Apply for internship using CV link\" -->\nJira: [IJB-xx](https://modagemy.atlassian.net/browse/IJB-xx)\n\n## What changed\n\n<!-- Short summary of the change and why. -->\n\n-\n\n## How to test\n\n<!-- Steps a reviewer can follow on a clean checkout. -->\n\n1. `npm ci`\n2. `npm run seed`\n3. `npm run dev` and ...\n\n## Definition of Done\n\n- [ ] Acceptance criteria of the story are met\n- [ ] Unit tests written and passing (`npm test`)\n- [ ] Gherkin scenario added/updated for any business-rule change (`npm run bdd`)\n- [ ] Lint clean (`npm run lint`)\n- [ ] Clear error messages for invalid input\n- [ ] Test data only: no real names, emails, companies or CV links\n- [ ] Runs from the README instructions\n- [ ] CI is green\n- [ ] Reviewed and approved by at least 1 teammate",
+      "commits": [
+        {
+          "hash": "000e2ad",
+          "subject": "chore: week5 setup",
+          "date": "2026-11-26T15:12:59Z"
+        },
+        {
+          "hash": "a1735aa",
+          "subject": "Add letter_grade",
+          "date": "2026-11-26T15:17:13Z"
+        },
+        {
+          "hash": "e49f8aa",
+          "subject": "Add boundary tests for letter_grade",
+          "date": "2026-11-26T15:18:56Z"
+        },
+        {
+          "hash": "d1da777",
+          "subject": "Remove magic numbers from letter_grade",
+          "date": "2026-11-26T15:20:50Z"
+        },
+        {
+          "hash": "40f644e",
+          "subject": "docs: ruff and pylint output before refactoring",
+          "date": "2026-11-26T15:24:01Z"
+        },
+        {
+          "hash": "5e0e3ad",
+          "subject": "docs: findings table, extra smells and hidden bug",
+          "date": "2026-11-26T15:25:30Z"
+        },
+        {
+          "hash": "a56ae45",
+          "subject": "docs: move findings to docs/week5",
+          "date": "2026-11-26T15:25:56Z"
+        },
+        {
+          "hash": "57d9fd9",
+          "subject": "test: characterization tests for fees (before refactoring)",
+          "date": "2026-11-26T15:26:48Z"
+        },
+        {
+          "hash": "b648b41",
+          "subject": "Refactor step 1: remove dead code (F401, F841, ARG001)",
+          "date": "2026-11-26T15:27:44Z"
+        },
+        {
+          "hash": "8b53955",
+          "subject": "Refactor step 2: rename to clear names (N802)",
+          "date": "2026-11-26T15:28:29Z"
+        },
+        {
+          "hash": "5f0d889",
+          "subject": "Refactor step 3: named constants and StudentType enum (PLR2004)",
+          "date": "2026-11-26T15:29:21Z"
+        },
+        {
+          "hash": "4f5098d",
+          "subject": "Refactor step 4: rate table instead of if/elif (C901, E711, E712)",
+          "date": "2026-11-26T15:30:11Z"
+        },
+        {
+          "hash": "6a63783",
+          "subject": "Refactor step 5: immutable extras default and Course dataclass (B006)",
+          "date": "2026-11-26T15:31:42Z"
+        },
+        {
+          "hash": "51a12cf",
+          "subject": "Refactor step 6: report returns text instead of printing",
+          "date": "2026-11-26T15:32:58Z"
+        },
+        {
+          "hash": "6fe0cb1",
+          "subject": "Refactor step 7: fix hidden bug, every student gets a fee",
+          "date": "2026-11-26T15:34:02Z"
+        },
+        {
+          "hash": "3fb6f01",
+          "subject": "docs: before/after table and pairing reflection",
+          "date": "2026-11-26T15:34:56Z"
+        },
+        {
+          "hash": "cbea121",
+          "subject": "docs: move after.md to docs/week5",
+          "date": "2026-11-26T15:35:19Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 3,
+      "title": "Fix Docker CI build and restore weekly lab work",
+      "branch": "fix-ci-and-restore-labs",
+      "author": "ahmed-elgendy",
+      "createdAt": "2026-12-08T19:52:29Z",
+      "mergedAt": "2026-12-08T21:20:16Z",
+      "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/3",
+      "body": "What changed\n- Dockerfiles (api, web, changelog) now copy tsconfig.base.json, which fixes the failing \"Docker images build\" CI job (TS5083).\n- Restored lab6/, week5/, docs/lab6/ and docs/week5/ from archive/main-before-ijb (dropped during the restructure). ESLint ignores the Python lab folders.\n\nHow to test\nCI must be green, especially \"Docker images build (api, web, changelog)",
+      "commits": [
+        {
+          "hash": "793e1ef",
+          "subject": "fix(docker): copy tsconfig.base.json into the build stages",
+          "date": "2026-12-08T19:12:15Z"
+        },
+        {
+          "hash": "39900cd",
+          "subject": "chore: restore weekly lab work dropped in the restructure",
+          "date": "2026-12-08T19:14:30Z"
+        },
+        {
+          "hash": "3b038f3",
+          "subject": "Merge branch 'main' into fix-ci-and-restore-labs",
+          "date": "2026-12-08T20:46:37Z"
+        }
+      ],
+      "reviews": [
+        {
+          "reviewer": "mohamed-amr",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-08T21:09:33Z",
+          "body": ""
+        },
+        {
+          "reviewer": "abdelaziz-amir",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-08T21:12:16Z",
+          "body": "Makes sense: next build reads tsconfig.json, which extends ../tsconfig.base.json, so it has to be in the image. (Abdelaziz Comment)"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "IJB-19: CV link scenarios",
+      "branch": "IJB-19-cv-link-scenarios",
+      "author": "mohamed-alaa",
+      "createdAt": "2026-12-08T23:27:02Z",
+      "mergedAt": "2026-12-08T23:51:46Z",
+      "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/5",
+      "body": "## Story\r\nIJB-19: Apply for Internship Using CV Link\r\n\r\n## What changed\r\n- Added features/apply_cv_link.feature: the executable version of our Lab 6 Part D scenarios.\r\n  - A safe https CV link creates the application with status APPLIED.\r\n  - A Scenario Outline with 6 unsafe or invalid links (empty, not a URL, http, javascript:, localhost, private IP). Each one is rejected with the exact reason, and no application is saved.\r\n- Added the step the CV link error is {string}, which checks the field error for cvUrl.\r\n- capture() and IjbWorld.lastError now keep fieldErrors, so the step can read the reason.\r\n\r\n## Definition of Done\r\n- [x] Acceptance criteria of the story work as written\r\n- [x] Gherkin scenario for any business-rule change (npm run bdd passes)\r\n- [x] npm run lint and npm run typecheck are clean\r\n- [ ] Reviewed by at least one teammate\r\n- [ ] CI is green\r\n- [x] Test data only",
+      "commits": [
+        {
+          "hash": "c63d51e",
+          "subject": "test(IJB-19): add CV link scenarios from our Lab 6 Part D",
+          "date": "2026-12-08T23:07:22Z"
+        },
+        {
+          "hash": "7c32c05",
+          "subject": "test(IJB-19): check the exact CV link error message in BDD steps",
+          "date": "2026-12-08T23:18:23Z"
+        }
+      ],
+      "reviews": [
+        {
+          "reviewer": "ahmed-elgendy",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-08T23:51:13Z",
+          "body": "Checked the six CV link cases against shared/src/url-safety.ts: the expected messages match the real ones. The new step also checks the field error, not just the generic message. Approved."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "IJB-20: Applying to a different internship is still allowed",
+      "branch": "IJB-20-different-internship-scenario",
+      "author": "abdelaziz-amir",
+      "createdAt": "2026-12-08T23:47:00Z",
+      "mergedAt": "2026-12-08T23:56:54Z",
+      "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/6",
+      "body": "## Story\nIJB-20: Prevent Duplicate Applications (acceptance criterion 3: \"Applying to a different posting is still allowed\")\n\n## What changed\n- New scenario in features/duplicate_application.feature: a student who already applied to one internship can still apply to a second one. The new application is APPLIED and the student has 2 applications.\n- New steps in features/step_definitions/steps.ts:\n  - a second approved internship whose deadline is {string} creates another approved internship and makes it the current one.\n  - the student has {int} applications in total counts all applications of the student.\n\n## Definition of Done\n- [x] Acceptance criteria of the story work as written\n- [x] Gherkin scenario for any business-rule change (npm run bdd passes)\n- [x] npm run lint and npm run typecheck are clean\n- [x] Reviewed by at least one teammate\n- [x] CI is green\n- [x] Test data only",
+      "commits": [
+        {
+          "hash": "519363d",
+          "subject": "test(IJB-20): scenario for applying to a different internship",
+          "date": "2026-12-08T23:09:47Z"
+        },
+        {
+          "hash": "b87493a",
+          "subject": "test(IJB-20): add steps for a second internship and total applications",
+          "date": "2026-12-08T23:20:20Z"
+        }
+      ],
+      "reviews": [
+        {
+          "reviewer": "ahmed-elgendy",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-08T23:56:40Z",
+          "body": "Covers the third acceptance criterion of IJB-20 that was missing from our Gherkin. Approved."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "feat(IJB-6): keep Arabic letters in company slugs",
+      "branch": "IJB-6-arabic-company-slug",
+      "author": "mohamed-amr",
+      "createdAt": "2026-12-09T11:54:29Z",
+      "mergedAt": "2026-12-09T12:05:55Z",
+      "url": "https://github.com/elgendy2005/Internship-and-Job-Board/pull/7",
+      "body": "## Story\n\nIJB-6 — Arabic company slug\n\n## What changed\n\n- Added unit tests for `slugify`, including Arabic company names.\n- Updated `slugify` to optionally preserve Arabic letters and digits.\n- Updated company slug generation to use the Arabic-preserving option.\n\n## Definition of Done\n\n- [x] Acceptance criteria of the story work as written\n- [x] Unit/integration tests added or updated\n- [ ] Gherkin scenario for any business-rule change\n- [ ] `npm run lint` and `npm run typecheck` are clean\n- [ ] Reviewed by at least one teammate\n- [ ] CI is green\n- [x] Test data only (no real names, emails, CV links or screenshots of real people)\n- [ ] Changelog entry drafted in the Owner CMS if this is a visible change",
+      "commits": [
+        {
+          "hash": "4afc28e",
+          "subject": "test: add unit tests for slugify; Arabic company names fail",
+          "date": "2026-12-09T11:32:29Z"
+        },
+        {
+          "hash": "98576b0",
+          "subject": "feat(IJB-6): keep Arabic letters in company slugs",
+          "date": "2026-12-09T11:44:07Z"
+        }
+      ],
+      "reviews": [
+        {
+          "reviewer": "ahmed-elgendy",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-09T12:05:45Z",
+          "body": "keepArabic is only used for company slugs, so download file names stay ASCII. Tests cover the new Arabic behaviour and the old English one. Approved."
+        }
+      ]
+    }
+  ]
+}

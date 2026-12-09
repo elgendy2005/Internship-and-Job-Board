@@ -10,7 +10,7 @@ documents how the product was built, chapter by chapter, with real before/after 
 |---|---|---|
 | API (`api/`, NestJS) | http://localhost:4000/api · docs at `/api/docs` | REST API that owns MongoDB, sign-in, storage and every business rule |
 | Platform (`web/`, Next.js) | http://localhost:3000 | Frontend for students, recruiters, Career Offices and the Owner (light and dark themes) |
-| Development Journey (`changelog/`, Next.js) | http://localhost:3001 | Public, scroll-driven changelog with screenshots and downloads |
+| Development Journey (`changelog/`, Next.js) | http://localhost:3001 | Public, scroll-driven story of the project (Lifeline-inspired), built from the project documentation, the Gherkin features, git history, merged PRs and recorded test runs |
 
 Both frontends are **API clients only**: they hold no database credentials or OAuth secrets and import no server
 code (a lint rule enforces it). The previous single-app version is kept as tag `v0.2.0-monolith`.
@@ -105,10 +105,11 @@ The production server refuses to start serving if `ENABLE_TEST_AUTH=true`.
 | `npm run lint` | ESLint, fails on any warning |
 | `npm test` | Vitest unit, integration and API HTTP tests (`test:unit`, `test:integration`, `test:api`, `test:coverage`) |
 | `npm run bdd` | Cucumber Gherkin scenarios in `features/` |
-| `npm run test:e2e` | Playwright: the 10-step hiring journey + theme, ⌘K, saved internships and axe checks (own stack: API :4100, web :3100) |
+| `npm run test:e2e` | Playwright: the 10-step hiring journey + theme, ⌘K, saved internships, the Development Journey story and axe checks (own stack: API :4100, web :3100, journey :3101; override with `E2E_PORT`, `E2E_API_PORT`, `E2E_JOURNEY_PORT`) |
 | `npm run db:local` | Local persistent MongoDB on :27018 (data in `.data/mongo`) |
 | `npm run seed:demo` | Fictional demo data (`-- --reset` to recreate) |
 | `npm run changelog:import` | Import `content/` into MongoDB (`-- --update` to refresh static entries) |
+| `npm run journey:evidence` | Rebuild the journey's evidence (Gherkin features, git history per member, `content/pull-requests.json`, `content/test-results.json`) into `changelog/src/story/generated/evidence.json` |
 | `npm run bootstrap:owner -- --email you@example.com` | Promote an existing user to Owner (idempotent) |
 | `npm run screenshots` | Re-capture changelog screenshots (see the script header) |
 

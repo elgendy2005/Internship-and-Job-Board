@@ -1,32 +1,58 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/fraunces';
 
 /*
- * The Development Journey has its own identity: a dark editorial "documentary" look
- * with a serif display face, warm paper-white text and an amber highlight.
- * It shares the brand mark and the teal signature with the main platform.
+ * Development Journey: a quiet, Lifeline-inspired look (https://github.com/evilrabbit/lifeline, MIT).
+ * Geist, a plain zinc palette in light and dark, dashed hairline rails and small tick markers.
+ * Colour is used only for meaning: green = passed / allowed, red = refused / failed.
+ *
+ * Token names are kept from the previous design (ink = background, paper = foreground) so every
+ * page restyles from these variables.
  */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --ink: oklch(0.155 0.006 70);
-  --ink-2: oklch(0.19 0.007 70);
-  --ink-3: oklch(0.235 0.008 70);
-  --line: oklch(0.3 0.008 70);
-  --paper: oklch(0.94 0.012 85);
-  --muted: oklch(0.7 0.012 80);
-  --faint: oklch(0.52 0.01 80);
-  --amber: oklch(0.8 0.13 75);
-  --teal: oklch(0.74 0.11 180);
-  --rose: oklch(0.7 0.15 25);
+  --ink: oklch(1 0 0);
+  --ink-2: oklch(0.985 0.001 286);
+  --ink-3: oklch(0.967 0.002 286);
+  --line: oklch(0.92 0.004 286);
+  --dash: oklch(0.871 0.006 286);
+  --tick: oklch(0.705 0.015 286);
+  --paper: oklch(0.141 0.005 286);
+  --muted: oklch(0.442 0.017 286);
+  --faint: oklch(0.5 0.016 286);
+  --amber: oklch(0.141 0.005 286);
+  --teal: oklch(0.48 0.12 155);
+  --rose: oklch(0.5 0.2 27);
+  --glow: oklch(0.141 0.005 286 / 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --ink: oklch(0.145 0 0);
+  --ink-2: oklch(0.172 0.002 286);
+  --ink-3: oklch(0.21 0.006 286);
+  --line: oklch(0.274 0.006 286);
+  --dash: oklch(0.3 0.006 286);
+  --tick: oklch(0.42 0.012 286);
+  --paper: oklch(0.985 0 0);
+  --muted: oklch(0.72 0.014 286);
+  --faint: oklch(0.6 0.014 286);
+  --amber: oklch(0.985 0 0);
+  --teal: oklch(0.76 0.15 155);
+  --rose: oklch(0.72 0.17 25);
+  --glow: oklch(0.985 0 0 / 0.07);
+  color-scheme: dark;
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
+  --color-dash: var(--dash);
+  --color-tick: var(--tick);
   --color-paper: var(--paper);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
@@ -38,39 +64,102 @@
 @layer base {
   html {
     background: var(--ink);
-    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
   }
   body {
     @apply bg-ink font-sans text-paper;
+    font-feature-settings: 'ss01', 'cv11';
   }
   ::selection {
-    background: color-mix(in oklch, var(--amber) 35%, transparent);
+    background: color-mix(in oklch, var(--paper) 14%, transparent);
   }
   :focus-visible {
-    outline: 2px solid var(--amber);
+    outline: 2px solid var(--paper);
     outline-offset: 3px;
+    border-radius: 4px;
   }
   [id] {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 4.5rem;
   }
 }
 
 @utility font-display {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 50, 'WONK' 0;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.035em;
 }
 
 @utility wrap {
-  @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+  @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8;
+}
+
+/* Small uppercase label, Lifeline's 11px tabular meta line. */
+@utility meta {
+  font-size: 11px;
+  line-height: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--faint);
 }
 
 @utility grain {
-  background-image: radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--paper) 7%, transparent) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--paper) 9%, transparent) 1px, transparent 0);
   background-size: 22px 22px;
+}
+
+/* Dashed hairlines: the "lifeline" itself. */
+@utility dash-x {
+  border-top: 1px dashed var(--dash);
+}
+@utility dash-y {
+  border-left: 1px dashed var(--dash);
+}
+
+@keyframes lifeline-rail-draw {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes lifeline-rail-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lifeline-marker-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes guide-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+.lifeline-rail-intro {
+  transform-origin: top center;
+  animation: lifeline-rail-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lifeline-marker-intro {
+  animation: lifeline-marker-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -81,12 +170,13 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
 
 /* Lightbox theme alignment */
 .yarl__root {
-  --yarl__color_backdrop: rgba(10, 9, 8, 0.96);
-  --yarl__slide_captions_container_background: rgba(10, 9, 8, 0.7);
+  --yarl__color_backdrop: rgba(9, 9, 11, 0.96);
+  --yarl__slide_captions_container_background: rgba(9, 9, 11, 0.7);
 }

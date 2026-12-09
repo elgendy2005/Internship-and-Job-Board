@@ -33,7 +33,8 @@
     "bootstrap:owner": "tsx --env-file-if-exists=.env api/scripts/bootstrap-owner.ts",
     "seed:demo": "tsx --env-file-if-exists=.env api/scripts/seed-demo.ts",
     "changelog:import": "tsx --env-file-if-exists=.env api/scripts/import-changelog.ts",
-    "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts"
+    "screenshots": "tsx --env-file-if-exists=.env scripts/capture-screenshots.ts",
+    "journey:evidence": "tsx scripts/build-journey-evidence.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
