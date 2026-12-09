@@ -548,9 +548,6 @@ export const RETRO_4 = {
 
 /** Everything the documentation itself still lists as "[To complete]". Shown as pending, never filled in. */
 export const PENDING = {
-  roleRotation: 'New PO and SM for Sprints 3–4',
-  ciOwner: 'CI/CD owner',
-  sprintDates: 'Sprint dates',
   velocity: 'Completed story points per Sprint / Jira burndown',
   coverage: 'Coverage % from the latest CI run (target ≥ 80%)',
   release: 'Git tag v1.0',

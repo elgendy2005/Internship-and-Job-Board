@@ -290,7 +290,7 @@ function Lesson({ i, text }: { i: number; text: string }) {
 }
 
 export function StillOpen() {
-  const items = [PENDING.roleRotation, PENDING.sprintDates, PENDING.velocity, PENDING.coverage, PENDING.release];
+  const items = [PENDING.velocity, PENDING.coverage, PENDING.release];
   return (
     <Panel className="mt-14" label="Still marked “to complete” in the documentation">
       <ul className="grid gap-2 sm:grid-cols-2">
