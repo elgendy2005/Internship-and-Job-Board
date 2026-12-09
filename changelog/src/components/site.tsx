@@ -69,7 +69,7 @@ export function SiteFooter() {
             {COURSE.code} {COURSE.name} · {COURSE.group}
           </span>
           <span>
-            {COURSE.instructor} · Teaching assistant {COURSE.teachingAssistant}
+            {COURSE.instructor} · Teaching assistants {COURSE.teachingAssistants.join(' and ')}
           </span>
           <a className="hover:text-paper" href="/api/journey/download/all">
             Download the complete screenshot archive (.zip)

@@ -48,7 +48,7 @@ export function Opening({
           ['Course', COURSE.name],
           ['Course code', COURSE.code],
           ['Instructor', COURSE.instructor],
-          ['Teaching assistant', COURSE.teachingAssistant],
+          ['Teaching assistants', COURSE.teachingAssistants.join(' · ')],
         ].map(([label, value]) => (
           <div key={label} className="border-s border-line ps-3">
             <dt className="meta">{label}</dt>

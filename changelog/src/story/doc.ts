@@ -8,12 +8,12 @@
 
 export const DOC_TITLE = 'Internship & Job Board — Project Documentation';
 
-/** Course details: the instructor as named in the documentation and the evaluation form; the TA as given by the team. */
+/** Course details: the instructor as named in the documentation and the evaluation form; the TAs as given by the team. */
 export const COURSE = {
   name: 'Agile Software Engineering',
   code: 'SET 312',
   instructor: 'Dr Cherry Aly',
-  teachingAssistant: 'Hager Rabea',
+  teachingAssistants: ['Hager Rabea', 'Doaa Amin'],
   university: 'Egyptian Chinese University',
   group: 'Group 2 · Project 8',
 } as const;
