@@ -1,10 +1,10 @@
 {
-  "_note": "Initial Scrum roles from the team's README and estimation.md. Record the Sprint 3 PO/SM rotation in the Owner > Team members page once it happens.",
+  "_note": "Scrum roles from the team's README and estimation.md, with the Sprint 3 rotation: Mohamed Alaaeldin Elsaed became Product Owner and Abdelaziz Amir Abdelaziz Scrum Master; Ahmed Ayman ElGendy and Ahmed Elbarazany Khedr continue as developers, and Ahmed Elbarazany Khedr is the CI/CD owner.",
   "members": [
-    { "slug": "ahmed-elgendy", "name": "Ahmed ElGendy", "order": 1, "roles": [{ "role": "Product Owner", "fromSprint": 0 }] },
-    { "slug": "ahmed-elbarazany", "name": "Ahmed Elbarazany", "order": 2, "roles": [{ "role": "Scrum Master", "fromSprint": 0 }] },
-    { "slug": "abdelaziz-amir", "name": "Abdelaziz Amir", "order": 3, "roles": [{ "role": "Developer", "fromSprint": 0 }] },
-    { "slug": "mohamed-alaa", "name": "Mohamed Alaa", "order": 4, "roles": [{ "role": "Developer", "fromSprint": 0 }] },
+    { "slug": "ahmed-elgendy", "name": "Ahmed ElGendy", "order": 1, "roles": [{ "role": "Product Owner", "fromSprint": 0 }, { "role": "Developer", "fromSprint": 3 }] },
+    { "slug": "ahmed-elbarazany", "name": "Ahmed Elbarazany", "order": 2, "roles": [{ "role": "Scrum Master", "fromSprint": 0 }, { "role": "Developer", "fromSprint": 3 }, { "role": "CI/CD owner", "fromSprint": 3 }] },
+    { "slug": "abdelaziz-amir", "name": "Abdelaziz Amir", "order": 3, "roles": [{ "role": "Developer", "fromSprint": 0 }, { "role": "Scrum Master", "fromSprint": 3 }] },
+    { "slug": "mohamed-alaa", "name": "Mohamed Alaa", "order": 4, "roles": [{ "role": "Developer", "fromSprint": 0 }, { "role": "Product Owner", "fromSprint": 3 }] },
     { "slug": "mohamed-amr", "name": "Mohamed Amr", "order": 5, "roles": [{ "role": "Developer", "fromSprint": 0 }] }
   ]
 }
