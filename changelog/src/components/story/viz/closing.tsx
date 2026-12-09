@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangelogEntryView } from '@ijb/shared';
-import { AI_EXAMPLE, AI_INTRO, AI_RULES, DOCKER_NOTE, docUrl, FEEDBACK, LESSONS, PENDING, ROLLBACK, RUN_LOCALLY } from '@/story/doc';
+import { AI_EXAMPLE, AI_INTRO, AI_RULES, DOCKER_NOTE, docUrl, FEEDBACK, LESSONS, PENDING, RETRO_4, ROLLBACK, RUN_LOCALLY } from '@/story/doc';
 import { imageSrc } from '@/lib/images';
 import { cn, formatCalendarDate, pad2 } from '@/lib/utils';
 import { Panel, Pending, Rise, Source, useReducedMotion } from '../ui';
@@ -213,6 +213,42 @@ export function UserFeedback() {
   );
 }
 
+// ---- Sprint 4 retrospective -----------------------------------------------------------------
+
+export function Retrospective() {
+  const columns = [
+    { label: 'Start', items: RETRO_4.start },
+    { label: 'Stop', items: RETRO_4.stop },
+    { label: 'Continue', items: RETRO_4.continue },
+  ];
+  return (
+    <div className="mt-10" data-testid="retro-4">
+      <div className="grid gap-4 lg:grid-cols-3">
+        {columns.map((c, i) => (
+          <Rise key={c.label} delay={i * 0.06}>
+            <Panel label={`Sprint 4 · ${c.label}`} className="h-full">
+              <ul className="flex flex-col gap-2 text-[13.5px] leading-snug">
+                {c.items.map((t) => (
+                  <li key={t} className="flex gap-2">
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-paper/60" /> {t}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          </Rise>
+        ))}
+      </div>
+      <Panel className="mt-4" label="Action item">
+        <p className="text-[14px] leading-relaxed">{RETRO_4.action.text}</p>
+        <p className="mt-1 text-[13px] text-faint">Owner: {RETRO_4.action.owner}</p>
+        <Source>
+          <ExternalLink href={docUrl('docs/project/retro-4.md')}>docs/project/retro-4.md</ExternalLink>
+        </Source>
+      </Panel>
+    </div>
+  );
+}
+
 function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a className="underline underline-offset-4 hover:text-paper" href={href} target="_blank" rel="noopener noreferrer">
@@ -246,7 +282,7 @@ function Lesson({ i, text }: { i: number; text: string }) {
 }
 
 export function StillOpen() {
-  const items = [PENDING.roleRotation, PENDING.sprintDates, PENDING.velocity, PENDING.retro, PENDING.coverage, PENDING.deployedUrl, PENDING.release];
+  const items = [PENDING.roleRotation, PENDING.sprintDates, PENDING.velocity, PENDING.coverage, PENDING.deployedUrl, PENDING.release];
   return (
     <Panel className="mt-14" label="Still marked “to complete” in the documentation">
       <ul className="grid gap-2 sm:grid-cols-2">

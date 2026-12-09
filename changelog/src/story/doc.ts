@@ -515,6 +515,30 @@ export const FEEDBACK = {
   ],
 };
 
+/** Sprint 4 retrospective, from docs/project/retro-4.md. */
+export const RETRO_4 = {
+  start: [
+    'Branch protection on main from day one',
+    'Every change through a pull request with one reviewer',
+    'Small commits with clear messages',
+    'Updating Jira during each Sprint',
+  ],
+  stop: [
+    'Updating Jira only at the end',
+    'Large direct pushes to main (the 7 December rebuild and the “updates” commits)',
+    'Editing files on the GitHub website instead of commenting in a review',
+  ],
+  continue: [
+    'Gherkin scenarios for every key-rule change',
+    'Checking AI output with CI and review before merging',
+    'Fixing a red CI job before merging anything else',
+  ],
+  action: {
+    owner: 'Abdelaziz Amir (Scrum Master)',
+    text: 'Keep branch protection on and check that every merged pull request has a review and a green CI run.',
+  },
+};
+
 /** Everything the documentation itself still lists as "[To complete]". Shown as pending, never filled in. */
 export const PENDING = {
   roleRotation: 'New PO and SM for Sprints 3–4',
@@ -523,6 +547,5 @@ export const PENDING = {
   velocity: 'Completed story points per Sprint / Jira burndown',
   coverage: 'Coverage % from the latest CI run (target ≥ 80%)',
   deployedUrl: 'Deployed app URL and hosting',
-  retro: 'Sprint 4 retrospective (Start / Stop / Continue) and action items',
   release: 'Git tag v1.0',
 };

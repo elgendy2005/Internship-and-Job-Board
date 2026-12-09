@@ -4,7 +4,7 @@ import { StoryFrame } from '@/components/story/frame';
 import { Rise, Source } from '@/components/story/ui';
 import { RequestPath, Projects } from '@/components/story/viz/architecture';
 import { Backlog, Estimation } from '@/components/story/viz/backlog';
-import { AiUse, ChapterTimeline, Lessons, RunTerminal, StillOpen, UserFeedback } from '@/components/story/viz/closing';
+import { AiUse, ChapterTimeline, Lessons, Retrospective, RunTerminal, StillOpen, UserFeedback } from '@/components/story/viz/closing';
 import { EpicFlow, Opening, ScatteredToBoard, Users, type Milestone } from '@/components/story/viz/opening';
 import { PullRequestFlow, SprintLoop, SprintNotes } from '@/components/story/viz/process';
 import { CiPipeline, Coverage, GherkinReplay, TestPyramid } from '@/components/story/viz/quality';
@@ -263,6 +263,7 @@ export default async function JourneyPage() {
       </ActSection>
 
       <ActSection {...act('lessons')} title="What we would keep, and what we would change." lead="From the Sprint 4 retrospective section of the documentation.">
+        <Retrospective />
         <Lessons />
         <StillOpen />
       </ActSection>
